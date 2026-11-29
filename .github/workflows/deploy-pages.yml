@@ -1,0 +1,49 @@
+name: Build & Déploiement GitHub Pages
+
+on:
+  push:
+    branches: ['main']
+    paths-ignore:
+      - 'GUIDE_INSTALLATION.md'
+      - 'supabase/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 'deploy-pages'
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du code source
+        uses: actions/checkout@v4
+
+      - name: Initialisation Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Build de l'application PWA
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: npm run build
+
+      - name: Ajout .nojekyll
+        run: touch dist/.nojekyll
+
+      - name: Publication sur la branche gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./dist
+          force_orphan: true
