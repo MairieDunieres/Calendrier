@@ -1,10 +1,11 @@
 # Guide d'installation — Calendrier Unifié de Dunières (v2)
 
-Ce guide explique les **5 actions manuelles simples** à réaliser une seule fois pour activer :
+Ce guide décrit la configuration complète (à réaliser une seule fois) pour activer :
 1. Les 3 niveaux d'accès (**Tout public**, **Conseil Municipal**, **Admin**),
-2. Les inscriptions / présences sur les événements,
-3. L'import automatique Web + lecture de `mj.dunieres@gmail.com` par l'IA,
-4. Le briefing quotidien WhatsApp à **07h30**.
+2. Les inscriptions / présences sur les événements (RSVP RGPD),
+3. L'import automatique Web + lecture de `mj.dunieres@gmail.com` par l'IA (**Gemini 3.5 Flash Lite**), avec **dédoublonnage / fusion automatique** sur la même journée et bornage des événements multi-jours,
+4. Le briefing quotidien **Telegram** à **07h30** *(WhatsApp CallMeBot reste disponible en option)*,
+5. L'accès rapide à la modération via `#admin` (ouverture automatique de la fenêtre de connexion Admin si déconnecté).
 
 ---
 
@@ -33,7 +34,7 @@ Votre compte Administrateur (`admin@admin.fr`) existe déjà. Il suffit d'ajoute
 
 ## Étape 3 — Récupérer les clés Supabase pour GitHub
 
-1. Dans Supabase : **Project Settings** (icône engrenage) → **API** (ou **API Keys**).
+1. Dans Supabase : **Project Settings** (icône engrenage) → **API Keys** *(onglet Legacy `anon, service_role API keys` si besoin)*.
 2. Notez ces 3 valeurs :
    - **Project URL** (`https://xxxx.supabase.co`)
    - **anon / public key**
@@ -53,39 +54,59 @@ Pour que l'IA lise vos nouveaux mails sans exposer votre vrai mot de passe Googl
 
 ---
 
-## Étape 5 — Activer WhatsApp gratuit avec CallMeBot (1 minute)
+## Étape 5 — Activer le briefing quotidien sur Telegram (recommandé, gratuit et illimité)
 
-**CallMeBot** est un petit service gratuit qui permet au robot du calendrier de vous envoyer un message WhatsApp automatique chaque matin à 07h30 :
+1. Dans **Telegram**, recherchez **`@BotFather`** *(compte officiel avec coche bleue)* et envoyez **`/newbot`**.
+2. Choisissez un nom (ex. `Calendrier Dunières`) et un identifiant finissant par `bot` (ex. `calendrier_dunieres_43_bot`).
+3. Copiez le **token** HTTP API affiché (format `123456789:AAH...`) → ce sera **`TELEGRAM_BOT_TOKEN`**.
+4. **Indispensable** : cliquez sur le lien bleu de **votre nouveau bot** (pas BotFather) et appuyez sur **Démarrer** (`/start`) pour l'autoriser à vous écrire.
+5. Recherchez **`@userinfobot`** sur Telegram et cliquez sur **Démarrer** : il vous répond avec votre **`Id`** numérique (ex. `123456789`) → ce sera **`TELEGRAM_CHAT_ID`** *(chiffres uniquement)*.
 
-1. Sur votre téléphone, enregistrez dans vos contacts le numéro officiel CallMeBot : **`+34 644 71 81 99`** (ou vérifiez le numéro actif sur [callmebot.com/blog/free-api-whatsapp-messages](https://www.callmebot.com/blog/free-api-whatsapp-messages/)).
-2. Envoyez à ce contact sur WhatsApp le message exact :
-   `I allow callmebot to send me messages`
-3. Dans les secondes qui suivent, le bot vous répond avec votre **`apikey`** (un code à 6–7 chiffres).
+> *(Optionnel)* **WhatsApp via CallMeBot** : le robot supporte toujours CallMeBot si vous préférez également recevoir le briefing sur WhatsApp (`CALLMEBOT_PHONE` + `CALLMEBOT_API_KEY`). Comme le bot gratuit CallMeBot sature régulièrement (*"This Bot is full"*), Telegram est recommandé par défaut.
 
 ---
 
 ## Étape 6 — Configurer les Secrets sur GitHub
 
 1. Allez sur le dépôt GitHub `MairieDunieres/Calendrier` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
-2. Ajoutez chacun des secrets suivants :
+2. Ajoutez les secrets suivants :
 
-| Nom du Secret | Valeur à renseigner |
-| :--- | :--- |
-| `VITE_SUPABASE_URL` | L'URL de votre projet Supabase |
-| `VITE_SUPABASE_ANON_KEY` | La clé publique `anon` Supabase |
-| `SUPABASE_URL` | L'URL de votre projet Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | La clé secrète `service_role` Supabase |
-| `GEMINI_API_KEY` | Votre clé API Google Gemini (`AIza...`) |
-| `GMAIL_USER` | `mj.dunieres@gmail.com` |
-| `GMAIL_APP_PASSWORD` | Le code à 16 lettres généré à l'étape 4 |
-| `CALLMEBOT_PHONE` | Votre numéro au format international (ex: `+33612345678`) |
-| `CALLMEBOT_API_KEY` | La clé reçue sur WhatsApp à l'étape 5 |
+| Nom du Secret | Obligatoire | Valeur à renseigner |
+| :--- | :---: | :--- |
+| `VITE_SUPABASE_URL` | Oui | L'URL de votre projet Supabase |
+| `VITE_SUPABASE_ANON_KEY` | Oui | La clé publique `anon` Supabase |
+| `SUPABASE_URL` | Oui | L'URL de votre projet Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Oui | La clé secrète `service_role` Supabase |
+| `GEMINI_API_KEY` | Oui | Votre clé API Google Gemini gratuite ([AI Studio](https://aistudio.google.com/apikey), utilisée avec `gemini-3.5-flash-lite`) |
+| `GMAIL_USER` | Oui | `mj.dunieres@gmail.com` |
+| `GMAIL_APP_PASSWORD` | Oui | Le code à 16 lettres généré à l'étape 4 |
+| `TELEGRAM_BOT_TOKEN` | Oui *(recommandé)* | Le token donné par `@BotFather` à l'étape 5 |
+| `TELEGRAM_CHAT_ID` | Oui *(recommandé)* | Votre `Id` numérique donné par `@userinfobot` |
+| `CALLMEBOT_PHONE` | Optionnel | Votre numéro au format international (ex: `+33612345678`) |
+| `CALLMEBOT_API_KEY` | Optionnel | La clé API reçue sur WhatsApp par CallMeBot |
+
+*(Astuce : vous pouvez surcharger le modèle IA via une variable d'environnement `GEMINI_MODEL` ; par défaut le pipeline utilise `gemini-3.5-flash-lite`.)*
 
 ---
 
-## Étape 7 — Tester manuellement le robot une première fois
+## Étape 7 — Activer GitHub Pages sur la branche `gh-pages`
+
+Le workflow [`deploy-pages.yml`](.github/workflows/deploy-pages.yml) compile l'application React/Vite et publie le site prêt à l'emploi sur la branche **`gh-pages`** :
+
+1. Sur GitHub, ouvrez **`MairieDunieres/Calendrier`** → **Settings** → **Pages**.
+2. Sous **Build and deployment → Branch**, sélectionnez **`gh-pages`** et **`/ (root)`**, puis cliquez sur **Save**.
+3. Votre application PWA est en ligne à l'adresse : **`https://mairiedunieres.github.io/Calendrier/`**.
+   - Les utilisateurs ayant déjà installé l'ancienne version n'ont rien à réinstaller : la PWA se met à jour automatiquement à la réouverture.
+
+---
+
+## Étape 8 — Tester manuellement le robot une première fois
 
 1. Sur GitHub, allez dans l'onglet **Actions** → **Collecte Quotidienne IA (Web + Gmail + WhatsApp)**.
 2. Cliquez sur **Run workflow**.
-3. En ~1 minute, les événements locaux sont synchronisés dans Supabase, vos mails récents sont analysés dans l'onglet **Demandes**, et vous recevez votre premier briefing sur WhatsApp !
-4. Désormais, le robot tournera tout seul **chaque matin à 07h30** (heure de Paris).
+3. En ~1–2 minutes :
+   - Les événements locaux sont collectés, classés par **Gemini 3.5 Flash Lite**, dédoublonnés/fusionnés automatiquement et synchronisés dans Supabase (les durées > 7 jours sont bornées au jour de début).
+   - Vos nouveaux mails sont analysés dans l'onglet **Demandes** de l'espace **Admin**.
+   - Le fichier `public/calendar.ics` est régénéré et poussé automatiquement.
+   - Vous recevez votre briefing complet sur **Telegram** avec un lien direct `#admin`.
+4. Désormais, le robot tourne automatiquement **chaque matin à 07h30** (heure de Paris, gestion été/hiver intégrée).
