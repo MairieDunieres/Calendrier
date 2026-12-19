@@ -283,6 +283,10 @@ class SupabaseSync:
             if s.get("start_time") and s.get("end_time")
         ]
 
+        is_official = (
+            (pub.source_id or "").lower().startswith("illiwap")
+            or "illiwap" in (pub.source_name or "").lower()
+        )
         return {
             "external_id": f"web_{pub.id}",
             "title": classified.title,
@@ -292,7 +296,7 @@ class SupabaseSync:
             "end_time": end_iso,
             "all_day": all_day,
             "category": classified.category,
-            "status": "approved",
+            "status": "approved" if is_official else "pending",
             "is_private": False,
             "created_by_role": "ai",
             "source_type": "web_ai",

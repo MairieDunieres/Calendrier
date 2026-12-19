@@ -8,9 +8,10 @@ PIPELINE_ROOT = Path(__file__).resolve().parent.parent
 if str(PIPELINE_ROOT) not in sys.path:
     sys.path.insert(0, str(PIPELINE_ROOT))
 
-from src.ai.schemas import EmailExtractedEvent
+from src.ai.schemas import ClassifiedEvent, EmailExtractedEvent
 from src.notifications.telegram_bot import TelegramNotifier
 from src.notifications.whatsapp_bot import WhatsAppNotifier, split_whatsapp_message
+from src.scrapers.base_scraper import RawPublication
 from src.scrapers.gmail_scraper import parse_email_message
 from src.storage.supabase_sync import SupabaseSync, are_events_duplicates
 
@@ -246,6 +247,40 @@ class TestSupabaseSyncAndWhatsApp(unittest.TestCase):
             },
         )
         self.assertEqual(len(report["merged"]), 1)
+
+    def test_web_event_official_vs_press_status(self):
+        classified = ClassifiedEvent(
+            is_public_interest=True,
+            title="Concert de Noël",
+            summary="Un concert à la salle polyvalente.",
+            category="Événement Culturel",
+        )
+        illiwap_pub = RawPublication(
+            id="p1",
+            source_id="illiwap_dunieres",
+            source_name="Illiwap Mairie de Dunières",
+            title="Concert de Noël",
+            content="...",
+            url="https://station.illiwap.com/p1",
+        )
+        press_pub = RawPublication(
+            id="p2",
+            source_id="lacommere43",
+            source_name="La Commère 43",
+            title="Concert de Noël",
+            content="...",
+            url="https://www.lacommere43.fr/p2",
+        )
+        timing = {"all_day": False, "start_time": "20:00", "end_time": "22:00"}
+
+        official_payload = SupabaseSync.build_web_event_payload(
+            illiwap_pub, classified, "2026-12-20", None, timing
+        )
+        press_payload = SupabaseSync.build_web_event_payload(
+            press_pub, classified, "2026-12-20", None, timing
+        )
+        self.assertEqual(official_payload["status"], "approved")
+        self.assertEqual(press_payload["status"], "pending")
 
 
 if __name__ == "__main__":

@@ -27,6 +27,37 @@ PIPELINE_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_REMINDERS_PATH = PIPELINE_ROOT / "data" / "cache" / "reminders.json"
 
 
+_IGNORED_TECH_SENDERS = (
+    "no-reply@accounts.google.com",
+    "noreply@github.com",
+    "noreply@supabase.io",
+    "noreply@mail.app.supabase.io",
+)
+
+_IGNORED_TECH_SUBJECT_TOKENS = (
+    "alerte de securite",
+    "security alert",
+    "oauth application",
+    "mot de passe d'application",
+    "app password",
+    "new app has been authorized",
+)
+
+
+def _is_ignored_technical_email(raw_email: RawEmail) -> bool:
+    sender_low = (raw_email.sender or "").lower()
+    if any(s in sender_low for s in _IGNORED_TECH_SENDERS):
+        return True
+    subject_norm = (
+        normalize_text(raw_email.subject or "")
+        .lower()
+        .replace("é", "e")
+        .replace("è", "e")
+        .replace("ê", "e")
+    )
+    return any(tok in subject_norm for tok in _IGNORED_TECH_SUBJECT_TOKENS)
+
+
 def _build_email_system_prompt(ref_date: Optional[date] = None) -> str:
     ref = ref_date or get_current_date()
     return f"""Tu es l'assistant personnel de Maxime Jacquiot, élu municipal à Dunières (Haute-Loire) et intercommunal (Haut Pays du Velay Communauté).
@@ -160,6 +191,14 @@ class EmailAnalyzer:
                 logger.warning(f"Gemini indisponible pour EmailAnalyzer : {e}")
 
     def analyze(self, raw_email: RawEmail, ref_date: Optional[date] = None) -> EmailAnalysisResult:
+        if _is_ignored_technical_email(raw_email):
+            logger.info("Notification technique ignorée localement (non transmise à Gemini) : '%s'", raw_email.subject)
+            return EmailAnalysisResult(
+                is_relevant_to_mandate=False,
+                summary_one_liner="Notification technique ignorée",
+                events=[],
+                action_items=[],
+            )
         ref = ref_date or get_current_date()
         if self.client:
             try:

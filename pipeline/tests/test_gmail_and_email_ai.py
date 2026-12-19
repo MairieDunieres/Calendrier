@@ -90,6 +90,25 @@ class TestGmailAndEmailAnalyzer(unittest.TestCase):
             self.assertEqual(due[0]["title"], "Signer dossier")
             self.assertEqual(due[0]["days_left"], 2)
 
+    def test_technical_security_emails_are_filtered_locally(self):
+        samples = [
+            ("Google <no-reply@accounts.google.com>", "Alerte de sécurité"),
+            ("GitHub <noreply@github.com>", "[GitHub] A first-party GitHub OAuth application has been added"),
+            ("Supabase <noreply@mail.app.supabase.io>", "A new app has been authorized in your organization"),
+        ]
+        analyzer = EmailAnalyzer(api_key="")
+        for sender, subject in samples:
+            msg = EmailMessage()
+            msg["Subject"] = subject
+            msg["From"] = sender
+            msg["Message-ID"] = f"<{abs(hash(subject))}@test.local>"
+            msg.set_content("Notification automatique")
+            raw_email = parse_email_message(msg)
+            res = analyzer.analyze(raw_email, ref_date=date(2026, 12, 20))
+            self.assertFalse(res.is_relevant_to_mandate)
+            self.assertEqual(res.events, [])
+            self.assertEqual(res.action_items, [])
+
 
 if __name__ == "__main__":
     unittest.main()

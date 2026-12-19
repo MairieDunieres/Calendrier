@@ -35,11 +35,11 @@ jobs:
 
       - name: Récupération du code source
         if: steps.timecheck.outputs.run == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Initialisation Python 3.11
         if: steps.timecheck.outputs.run == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -52,7 +52,7 @@ jobs:
 
       - name: Restauration du cache IA & emails traités
         if: steps.timecheck.outputs.run == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: pipeline/data/cache
           key: dunieres-pipeline-cache-${{ hashFiles('pipeline/src/ai/schemas.py', 'pipeline/src/ai/classifier.py') }}-${{ github.run_id }}
