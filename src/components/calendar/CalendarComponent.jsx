@@ -16,6 +16,7 @@ import {
   addDays,
   subDays,
   startOfDay,
+  differenceInCalendarDays,
 } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import {
@@ -93,10 +94,15 @@ export default function CalendarComponent({
     filteredEvents.forEach((event) => {
       const start = new Date(event.start_time);
       const end = new Date(event.end_time);
-      const days = eachDayOfInterval({
-        start: startOfDay(start),
-        end: startOfDay(end >= start ? end : start),
-      });
+      const startDay = startOfDay(start);
+      const endDay = startOfDay(end >= start ? end : start);
+      const days =
+        differenceInCalendarDays(endDay, startDay) > 7
+          ? [startDay]
+          : eachDayOfInterval({
+              start: startDay,
+              end: endDay,
+            });
 
       days.forEach((day) => {
         const key = getDateKey(day);

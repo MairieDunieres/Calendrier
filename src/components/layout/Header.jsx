@@ -18,6 +18,20 @@ export default function Header({ isAdminMode }) {
   const pendingCount = events?.filter((e) => e.status === 'pending').length || 0;
 
   useEffect(() => {
+    const checkAdminHash = () => {
+      if (!authLoading && !isAdmin && window.location.hash === '#admin') {
+        setLoginTab('admin');
+        setPassword('');
+        setLoginError('');
+        setShowLoginModal(true);
+      }
+    };
+    checkAdminHash();
+    window.addEventListener('hashchange', checkAdminHash);
+    return () => window.removeEventListener('hashchange', checkAdminHash);
+  }, [authLoading, isAdmin]);
+
+  useEffect(() => {
     if (!showLoginModal) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') setShowLoginModal(false);

@@ -143,6 +143,8 @@ def run_pipeline() -> bool:
             continue
         if d_end and d_end < d_start:
             d_end = None
+        if d_end and (d_end - d_start).days > 7:
+            d_end = None
 
         effective_end = d_end or d_start
         if effective_end < min_allowed or d_start > max_allowed:

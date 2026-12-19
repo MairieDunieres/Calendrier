@@ -52,7 +52,7 @@ export default function PublicView() {
     : null;
 
   return (
-    <div className="relative h-[calc(100vh-110px)] sm:h-[calc(100vh-125px)] flex flex-col">
+    <div className="relative min-h-[calc(100vh-110px)] sm:min-h-[calc(100vh-125px)] flex flex-col">
       <div className="flex-grow bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col min-h-0">
         {loading ? (
           <div className="flex-grow flex items-center justify-center">
@@ -75,7 +75,7 @@ export default function PublicView() {
           setEditingEvent(null);
           setIsFormOpen(true);
         }}
-        className="absolute bottom-5 right-5 sm:bottom-6 sm:right-6 h-12 sm:h-14 px-4 sm:px-0 sm:w-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 z-10"
+        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 h-12 sm:h-14 px-4 sm:px-0 sm:w-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 z-30"
         title={isMember ? 'Créer un événement' : 'Proposer un événement'}
         aria-label={isMember ? 'Créer un événement' : 'Proposer un événement'}
       >
