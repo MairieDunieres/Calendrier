@@ -2,13 +2,14 @@ import sys
 import unittest
 from email.message import EmailMessage
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 PIPELINE_ROOT = Path(__file__).resolve().parent.parent
 if str(PIPELINE_ROOT) not in sys.path:
     sys.path.insert(0, str(PIPELINE_ROOT))
 
 from src.ai.schemas import EmailExtractedEvent
+from src.notifications.telegram_bot import TelegramNotifier
 from src.notifications.whatsapp_bot import WhatsAppNotifier, split_whatsapp_message
 from src.scrapers.gmail_scraper import parse_email_message
 from src.storage.supabase_sync import SupabaseSync
@@ -104,6 +105,35 @@ class TestSupabaseSyncAndWhatsApp(unittest.TestCase):
         chunks = split_whatsapp_message(long_msg, max_len=500)
         self.assertGreater(len(chunks), 1)
         self.assertTrue(chunks[0].startswith("(1/"))
+
+    def test_telegram_notifier_disabled_and_send(self):
+        disabled = TelegramNotifier(bot_token="", chat_id="")
+        with patch("src.notifications.telegram_bot.requests.post") as mock_post:
+            self.assertFalse(disabled.send_briefing("hello"))
+            mock_post.assert_not_called()
+
+        notifier = TelegramNotifier(bot_token="123:ABC", chat_id="99999")
+
+        ok_resp = MagicMock()
+        ok_resp.status_code = 200
+        ok_resp.json.return_value = {"ok": True}
+        with patch("src.notifications.telegram_bot.requests.post", return_value=ok_resp) as mock_post:
+            self.assertTrue(notifier.send_briefing("Test briefing"))
+            mock_post.assert_called_once_with(
+                "https://api.telegram.org/bot123:ABC/sendMessage",
+                json={
+                    "chat_id": "99999",
+                    "text": "Test briefing",
+                    "disable_web_page_preview": True,
+                },
+                timeout=12,
+            )
+
+        err_resp = MagicMock()
+        err_resp.status_code = 400
+        err_resp.json.return_value = {"ok": False}
+        with patch("src.notifications.telegram_bot.requests.post", return_value=err_resp):
+            self.assertFalse(notifier.send_briefing("Test briefing"))
 
 
 if __name__ == "__main__":

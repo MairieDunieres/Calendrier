@@ -27,6 +27,7 @@ load_dotenv(PIPELINE_ROOT / ".env")
 from src.ai.classifier import GeminiClassifier
 from src.ai.email_analyzer import EmailAnalyzer, ReminderManager
 from src.enrichment.recursive_manager import RecursiveEnrichmentManager
+from src.notifications.telegram_bot import TelegramNotifier
 from src.notifications.whatsapp_bot import WhatsAppNotifier
 from src.scrapers.base_scraper import RawPublication
 from src.scrapers.commere43_scraper import Commere43Scraper
@@ -226,8 +227,10 @@ def run_pipeline() -> bool:
         supabase_stats=supabase_stats,
         sources_health=sources_health,
     )
-    logger.info("Aperçu du briefing WhatsApp :\n" + briefing_msg)
+    logger.info("Aperçu du briefing quotidien :\n" + briefing_msg)
     notifier.send_briefing(briefing_msg)
+    telegram_notifier = TelegramNotifier()
+    telegram_notifier.send_briefing(briefing_msg)
 
     logger.info("=================================================================")
     logger.info("PIPELINE QUOTIDIEN TERMINÉ AVEC SUCCÈS")
