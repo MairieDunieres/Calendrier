@@ -68,5 +68,12 @@ class TelegramNotifier:
                 logger.info("Notification Telegram délivrée.")
                 return True
 
-        logger.warning("Réponse inattendue Telegram (HTTP %s).", resp.status_code)
+        err_desc = "aucun détail"
+        try:
+            err_body = resp.json()
+            if isinstance(err_body, dict) and err_body.get("description"):
+                err_desc = str(err_body["description"])
+        except ValueError:
+            pass
+        logger.warning("Réponse inattendue Telegram (HTTP %s) : %s", resp.status_code, err_desc)
         return False

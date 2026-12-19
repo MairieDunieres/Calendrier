@@ -203,7 +203,7 @@ Retourne l'objet JSON correspondant au schéma attendu."""
         for attempt in range(3):
             try:
                 response = self.client.models.generate_content(
-                    model="gemini-2.5-flash",
+                    model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
                     contents=contents,
                     config=types.GenerateContentConfig(
                         system_instruction=_build_system_prompt(ref),
