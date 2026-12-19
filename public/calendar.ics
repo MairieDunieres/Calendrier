@@ -6,23 +6,8 @@ METHOD:PUBLISH
 X-WR-CALNAME:Calendrier Dunières
 X-WR-TIMEZONE:Europe/Paris
 BEGIN:VEVENT
-UID:75cbfec3-9442-442d-bea2-1167ed69b92f@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
-DTSTART;VALUE=DATE:20261015
-DTEND;VALUE=DATE:20360101
-SUMMARY:Arrêté préfectoral autorisant les prospections botaniques
-DESCRIPTION:Publication d'un arrêté préfectoral autorisant le Conservato
- ire botanique national du Massif central à effectuer des prospections sur
-  les terrains privés non clos de la commune pour la période 2026 à 2035
- .\n\nSource : https://station.illiwap.com/fr/public/43087/actu/arrete-pref
- ectoral-567
-LOCATION:Dunières
-CATEGORIES:Services & Déchets
-URL:https://station.illiwap.com/fr/public/43087/actu/arrete-prefectoral-567
-END:VEVENT
-BEGIN:VEVENT
 UID:b7a0f5e3-e355-44e5-be13-9ac31e6ad309@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261125T110000Z
 DTEND:20261125T170000Z
 SUMMARY:Repas des aînés 
@@ -31,7 +16,7 @@ CATEGORIES:Autre
 END:VEVENT
 BEGIN:VEVENT
 UID:645a857f-c06f-4d93-86ad-f72b0d6c096c@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261127T190000Z
 DTEND:20261127T210000Z
 SUMMARY:Commission sport - Subventions aux associations 
@@ -40,7 +25,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:ca86827e-15fa-4a8f-9b69-d88b65c56621@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261130T190000Z
 DTEND:20261130T210000Z
 SUMMARY:Commission Enfance
@@ -48,26 +33,10 @@ LOCATION:Dunières
 CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
-UID:192e53b3-4a42-4892-9343-55dbe438ecbb@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
-DTSTART;VALUE=DATE:20261201
-DTEND;VALUE=DATE:20270101
-SUMMARY:Calendrier des fêtes de décembre 2026
-DESCRIPTION:Retrouvez l'ensemble des festivités de décembre 2026 sur le H
- aut Pays du Velay\, incluant les marchés de Noël\, le calendrier de l'Av
- ent géant de Dunières et les animations de fin d'année.\n\nSource : htt
- ps://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/evenement
- s/calendrier-des-fetes-de-decembre-2026
-LOCATION:Haut Pays du Velay (Dunières\, Riotord\, Montfaucon-en-Velay)
-CATEGORIES:Événement Associatif
-URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/eve
- nements/calendrier-des-fetes-de-decembre-2026
-END:VEVENT
-BEGIN:VEVENT
 UID:64414874-a903-4e4f-b3c2-3c3e1fb728bc@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART;VALUE=DATE:20261201
-DTEND;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20261202
 SUMMARY:Animations et festivités de décembre sur le Haut Pays du Velay
 DESCRIPTION:Retrouvez le programme complet des festivités de décembre sur
   le territoire avec le calendrier de l'Avent à Dunières\, les marchés d
@@ -81,8 +50,24 @@ URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
  u/decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
 END:VEVENT
 BEGIN:VEVENT
+UID:192e53b3-4a42-4892-9343-55dbe438ecbb@calendrier.dunieres.fr
+DTSTAMP:20261219T233902Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261202
+SUMMARY:Calendrier des fêtes de décembre 2026
+DESCRIPTION:Retrouvez l'ensemble des festivités de décembre 2026 sur le H
+ aut Pays du Velay\, incluant les marchés de Noël\, le calendrier de l'Av
+ ent géant de Dunières et les animations de fin d'année.\n\nSource : htt
+ ps://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/evenement
+ s/calendrier-des-fetes-de-decembre-2026
+LOCATION:Haut Pays du Velay (Dunières\, Riotord\, Montfaucon-en-Velay)
+CATEGORIES:Événement Associatif
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/eve
+ nements/calendrier-des-fetes-de-decembre-2026
+END:VEVENT
+BEGIN:VEVENT
 UID:c74fcba9-a180-4539-8472-5cc9594d75da@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261203T180000Z
 DTEND:20261203T200000Z
 SUMMARY:HPVC - Temps convivial
@@ -91,7 +76,7 @@ CATEGORIES:Conseil Intercommunal
 END:VEVENT
 BEGIN:VEVENT
 UID:67445f6d-5040-4321-8e0e-16cdffe0c6b2@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261204T141500Z
 DTEND:20261204T161500Z
 SUMMARY:Dernier délai pour confirmer le Noël du personnel
@@ -100,7 +85,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:4d62f030-8fbf-421d-8228-d9db434a409e@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261204T170000Z
 DTEND:20261204T223000Z
 SUMMARY:Embrasement de l’eglise
@@ -110,7 +95,7 @@ CATEGORIES:Autre
 END:VEVENT
 BEGIN:VEVENT
 UID:88613f4b-3012-4c95-a954-99b8f12805b2@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART;VALUE=DATE:20261207
 DTEND;VALUE=DATE:20261208
 SUMMARY:Bilan d'activité 2026 du centre de secours de Montfaucon-en-Velay
@@ -127,7 +112,7 @@ URL:https://www.lacommere43.fr/pays-de-montfaucon/item/86879-montfaucon-en-
 END:VEVENT
 BEGIN:VEVENT
 UID:fdd3e195-805b-4845-b4ef-5cc04c2c998e@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART;VALUE=DATE:20261207
 DTEND;VALUE=DATE:20261208
 SUMMARY:Action de prévention bucco-dentaire pour les écoliers de Jacques-
@@ -145,7 +130,7 @@ URL:https://www.lacommere43.fr/pays-de-montfaucon/item/86885-dunieres-le-so
 END:VEVENT
 BEGIN:VEVENT
 UID:5871fae0-d239-4104-8ed1-da897792f293@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261207T160000Z
 DTEND:20261207T210000Z
 SUMMARY:Travail plan de mandat HPVC
@@ -154,7 +139,7 @@ CATEGORIES:Conseil Intercommunal
 END:VEVENT
 BEGIN:VEVENT
 UID:a862984c-8d1f-482d-ba42-adc56ee1a2f9@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART;VALUE=DATE:20261208
 DTEND;VALUE=DATE:20261209
 SUMMARY:Dunières : une procession aux flambeaux pour fêter le 8 décembre
@@ -170,7 +155,7 @@ URL:https://www.lacommere43.fr/pays-de-montfaucon/item/87005-dunieres-une-p
 END:VEVENT
 BEGIN:VEVENT
 UID:6fe12c3a-57a5-4709-9430-fb34b0d86870@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261211T190000Z
 DTEND:20261211T210000Z
 SUMMARY:Commission sport
@@ -179,7 +164,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:cdda0a7e-881a-4ce5-aa63-0fa3a78fd657@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART;VALUE=DATE:20261212
 DTEND;VALUE=DATE:20261213
 SUMMARY:Coupe de Noël de karaté à Yssingeaux : carton plein pour les jeu
@@ -196,7 +181,7 @@ URL:https://www.lacommere43.fr/sport/item/87093-coupe-de-noel-de-karate-a-y
 END:VEVENT
 BEGIN:VEVENT
 UID:1069c200-a443-496a-a0a7-2abed5f3bc80@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261212T070000Z
 DTEND:20261212T090000Z
 SUMMARY:Conditions de circulation hivernales et routes enneigées
@@ -212,25 +197,8 @@ URL:https://www.lacommere43.fr/actualites/item/86977-des-routes-blanchies-d
  e-saint-just-malmont-au-mezenc.html
 END:VEVENT
 BEGIN:VEVENT
-UID:a1159f99-e3c5-4020-907d-596387bff3bb@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
-DTSTART;VALUE=DATE:20261213
-DTEND;VALUE=DATE:20261214
-SUMMARY:Foot\, D3 : Les Villettes battent Bas-en-Basset et chipent la deuxi
- ème place
-DESCRIPTION:Le choc entre Les Villettes et Bas-en-Basset a tourné en faveu
- r des Villettois qui chipent la deuxième place à leur adversaire du jour
- . Dans le groupe C de District 3\, particulièrement relevé\, les places 
- coûtent cher.\n\nSource : https://www.lacommere43.fr/sport/item/87011-foo
- t-d3-les-villettes-battent-bas-en-basset-et-chipent-la-deuxieme-place.html
-LOCATION:Dunières / Haut Pays du Velay
-CATEGORIES:Événement Associatif
-URL:https://www.lacommere43.fr/sport/item/87011-foot-d3-les-villettes-batte
- nt-bas-en-basset-et-chipent-la-deuxieme-place.html
-END:VEVENT
-BEGIN:VEVENT
 UID:e84d97c4-5da8-409d-9a56-0f9d0fc15fed@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Foot\, D3 : Dunières accentue son avance avant la trêve de Noël
@@ -246,8 +214,25 @@ URL:https://www.lacommere43.fr/sport/item/87012-foot-d3-dunieres-accentue-s
  on-avance-avant-la-treve-de-noel.html
 END:VEVENT
 BEGIN:VEVENT
+UID:a1159f99-e3c5-4020-907d-596387bff3bb@calendrier.dunieres.fr
+DTSTAMP:20261219T233902Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Foot\, D3 : Les Villettes battent Bas-en-Basset et chipent la deuxi
+ ème place
+DESCRIPTION:Le choc entre Les Villettes et Bas-en-Basset a tourné en faveu
+ r des Villettois qui chipent la deuxième place à leur adversaire du jour
+ . Dans le groupe C de District 3\, particulièrement relevé\, les places 
+ coûtent cher.\n\nSource : https://www.lacommere43.fr/sport/item/87011-foo
+ t-d3-les-villettes-battent-bas-en-basset-et-chipent-la-deuxieme-place.html
+LOCATION:Dunières / Haut Pays du Velay
+CATEGORIES:Événement Associatif
+URL:https://www.lacommere43.fr/sport/item/87011-foot-d3-les-villettes-batte
+ nt-bas-en-basset-et-chipent-la-deuxieme-place.html
+END:VEVENT
+BEGIN:VEVENT
 UID:6693fe25-78d7-43cf-9041-1a4501598219@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART;VALUE=DATE:20261214
 DTEND;VALUE=DATE:20261215
 SUMMARY:Riotord : un départ de feu suspect sur une voiture dans le bourg
@@ -263,7 +248,7 @@ URL:https://www.lacommere43.fr/fait-divers/item/87029-riotord-un-depart-de-
 END:VEVENT
 BEGIN:VEVENT
 UID:f78ab424-d7d4-413b-adb4-c28ab36e1998@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261214T190000Z
 DTEND:20261214T210000Z
 SUMMARY:Conseil municipal
@@ -272,7 +257,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:b427da8f-2cc4-44e3-a8d0-f85a719679a8@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261215T173000Z
 DTEND:20261215T193000Z
 SUMMARY:Noël du personnel
@@ -281,7 +266,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:2431f52d-cf21-460a-9aa2-5cf7cb0ca93f@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART;VALUE=DATE:20261218
 DTEND;VALUE=DATE:20261219
 SUMMARY:Le Parlement des enfants : les élèves de l'école Saint-Joseph re
@@ -300,7 +285,7 @@ URL:https://www.lacommere43.fr/pays-de-montfaucon/item/87137-le-parlement-d
 END:VEVENT
 BEGIN:VEVENT
 UID:ef75ec74-b6ff-48ad-aeba-b3e307e9745f@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261219T170000Z
 DTEND:20261219T190000Z
 SUMMARY:Ouverture de la 19ème fenêtre du calendrier de l'Avent
@@ -315,17 +300,8 @@ URL:https://station.illiwap.com/fr/public/43087/actu/calendrier-de-l-avent-
  place-de-la-bobine-2
 END:VEVENT
 BEGIN:VEVENT
-UID:e0e47887-53bf-4cec-83bd-e9a56a103ff6@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
-DTSTART:20261221T190000Z
-DTEND:20261221T210000Z
-SUMMARY:Conseil Communautaire 
-LOCATION:Saint Bonnet
-CATEGORIES:Conseil Intercommunal
-END:VEVENT
-BEGIN:VEVENT
 UID:b5bcc1f5-daf5-4f4b-8758-e52518fb315b@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20261221T190000Z
 DTEND:20261221T210000Z
 SUMMARY:Conseil Intercommunal de Haut Pays du Velay Communauté
@@ -339,10 +315,19 @@ URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
  u/prochain-conseil-communautaire-14-3-1
 END:VEVENT
 BEGIN:VEVENT
+UID:e0e47887-53bf-4cec-83bd-e9a56a103ff6@calendrier.dunieres.fr
+DTSTAMP:20261219T233902Z
+DTSTART:20261221T190000Z
+DTEND:20261221T210000Z
+SUMMARY:Conseil Communautaire 
+LOCATION:Saint Bonnet
+CATEGORIES:Conseil Intercommunal
+END:VEVENT
+BEGIN:VEVENT
 UID:d8f37c76-5186-4435-8ce3-fb38f95a3147@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART;VALUE=DATE:20270101
-DTEND;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270102
 SUMMARY:Offre d'emploi : Agent d'accueil et d'entretien à la piscine inter
  communale
 DESCRIPTION:Haut Pays du Velay Communauté recrute un agent d'accueil et d'
@@ -358,9 +343,9 @@ URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
 END:VEVENT
 BEGIN:VEVENT
 UID:e1da72b0-8c77-481b-a92b-6c8995d7db9c@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20270101T053000Z
-DTEND:20270331T102000Z
+DTEND:20270101T112000Z
 SUMMARY:Haut Pays du Velay Communauté - Offres d'emploi
 DESCRIPTION:La communauté de communes recrute deux profils à pourvoir au 
  1er janvier 2027 : un agent d'accueil et d'entretien pour la piscine inter
@@ -374,7 +359,7 @@ URL:https://station.illiwap.com/fr/public/43087/actu/haut-pays-du-velay-2-p
 END:VEVENT
 BEGIN:VEVENT
 UID:43348138-3198-4227-80ee-9f84c55f8289@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20270216T190000Z
 DTEND:20270216T210000Z
 SUMMARY:Conseil municipal
@@ -383,7 +368,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:8381e6fa-e9df-4539-b73a-21c8cf964008@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20270315T170000Z
 DTEND:20270315T190000Z
 SUMMARY:Commission Finances 
@@ -392,7 +377,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:83fa1554-ad08-4928-a765-92ec900455da@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART:20270406T180000Z
 DTEND:20270406T200000Z
 SUMMARY:Conseil municipal
@@ -401,7 +386,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:761a0551-8db6-4588-9800-b21f4c489aff@calendrier.dunieres.fr
-DTSTAMP:20261219T233208Z
+DTSTAMP:20261219T233902Z
 DTSTART;VALUE=DATE:20270501
 DTEND;VALUE=DATE:20270502
 SUMMARY:Une belle saison 2026 pour Grazac Auto Rétro
