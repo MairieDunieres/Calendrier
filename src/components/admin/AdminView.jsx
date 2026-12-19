@@ -238,7 +238,7 @@ export default function AdminView() {
     : null;
 
   return (
-    <div className="h-[calc(100vh-110px)] sm:h-[calc(100vh-125px)] flex flex-col gap-3 sm:gap-5">
+    <div className="min-h-[calc(100vh-110px)] sm:min-h-[calc(100vh-125px)] flex flex-col gap-3 sm:gap-5">
       {/* Navigation Admin */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-3">
         <div
