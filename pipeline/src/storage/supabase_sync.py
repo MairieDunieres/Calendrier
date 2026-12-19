@@ -3,8 +3,11 @@ Synchronisation bidirectionnelle sécurisée entre le pipeline IA et Supabase
 (via clé service_role stockée uniquement dans GitHub Secrets / .env).
 """
 
+import difflib
 import logging
 import os
+import re
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set
 from zoneinfo import ZoneInfo
@@ -33,6 +36,116 @@ def _to_paris_iso(date_str: str, time_str: Optional[str], is_end: bool = False) 
     else:
         dt = datetime(d.year, d.month, d.day, 23 if is_end else 0, 59 if is_end else 0, 0, tzinfo=PARIS_TZ)
     return dt.isoformat()
+
+
+_DEDUP_STOPWORDS = {
+    "le", "la", "les", "de", "du", "des", "un", "une", "au", "aux", "en", "sur",
+    "pour", "par", "et", "dans", "avec", "chez", "pres", "vers",
+    "2025", "2026", "2027",
+}
+
+_DEDUP_SYNONYMS = {
+    "intercommunal": "intercommunal",
+    "intercommunale": "intercommunal",
+    "communautaire": "intercommunal",
+    "hpvc": "intercommunal",
+    "festivite": "fete",
+    "fete": "fete",
+    "animation": "fete",
+    "emploi": "emploi",
+    "poste": "emploi",
+    "recrutement": "emploi",
+    "municipal": "municipal",
+    "municipale": "municipal",
+    "communal": "municipal",
+    "communale": "municipal",
+}
+
+_MERGEABLE_FIELDS = (
+    "description",
+    "location",
+    "source_name",
+    "source_url",
+    "image_url",
+    "price",
+    "attachment_url",
+    "attachment_type",
+)
+
+
+def _event_paris_date(iso_str: Optional[str]) -> Optional[str]:
+    if not iso_str or not isinstance(iso_str, str):
+        return None
+    try:
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=PARIS_TZ)
+        return dt.astimezone(PARIS_TZ).date().isoformat()
+    except ValueError:
+        return None
+
+
+def _normalize_for_dedup(title: str) -> Set[str]:
+    if not title:
+        return set()
+    normalized = unicodedata.normalize("NFKD", title.lower())
+    stripped = "".join(ch for ch in normalized if not unicodedata.combining(ch))
+    raw_tokens = re.split(r"[^a-z0-9]+", stripped)
+    tokens: Set[str] = set()
+    for word in raw_tokens:
+        if not word or word in _DEDUP_STOPWORDS:
+            continue
+        if len(word) >= 5 and word.endswith("s"):
+            word = word[:-1]
+        word = _DEDUP_SYNONYMS.get(word, word)
+        if len(word) >= 3:
+            tokens.add(word)
+    return tokens
+
+
+def are_events_duplicates(existing: Dict[str, Any], incoming: Dict[str, Any]) -> bool:
+    day_a = _event_paris_date(existing.get("start_time"))
+    day_b = _event_paris_date(incoming.get("start_time"))
+    if not day_a or not day_b or day_a != day_b:
+        return False
+
+    tokens_a = _normalize_for_dedup(existing.get("title") or "")
+    tokens_b = _normalize_for_dedup(incoming.get("title") or "")
+    if not tokens_a or not tokens_b:
+        return False
+
+    overlap = tokens_a & tokens_b
+    if not overlap:
+        return False
+
+    union_len = len(tokens_a | tokens_b)
+    jaccard = len(overlap) / union_len if union_len else 0.0
+    containment = len(overlap) / min(len(tokens_a), len(tokens_b))
+    seq_ratio = difflib.SequenceMatcher(
+        None,
+        " ".join(sorted(tokens_a)),
+        " ".join(sorted(tokens_b)),
+    ).ratio()
+
+    if containment >= 0.75 and len(overlap) >= 2:
+        return True
+    if jaccard >= 0.5 or seq_ratio >= 0.72:
+        return True
+    if (
+        existing.get("category")
+        and existing.get("category") == incoming.get("category")
+        and len(overlap) >= 2
+    ):
+        return True
+    return False
+
+
+def _build_merge_patch(existing: Dict[str, Any], incoming: Dict[str, Any]) -> Dict[str, Any]:
+    patch: Dict[str, Any] = {}
+    for field in _MERGEABLE_FIELDS:
+        if not existing.get(field) and incoming.get(field):
+            patch[field] = incoming[field]
+    return patch
 
 
 class SupabaseSync:
@@ -118,6 +231,22 @@ class SupabaseSync:
         except Exception as e:
             logger.warning(f"Impossible de lire les événements IA existants : {e}")
             return {}
+
+    def fetch_all_events_for_dedup(self) -> List[Dict[str, Any]]:
+        try:
+            return self._get(
+                "events",
+                {
+                    "select": (
+                        "id,title,description,location,start_time,end_time,category,"
+                        "source_type,source_name,source_url,image_url,price,"
+                        "attachment_url,attachment_type,external_id,ai_locked,status,is_private"
+                    ),
+                },
+            )
+        except Exception as e:
+            logger.warning(f"Impossible de lire les événements pour dédoublonnage : {e}")
+            return []
 
     @staticmethod
     def build_web_event_payload(
@@ -225,13 +354,14 @@ class SupabaseSync:
         }
 
     def sync_web_events(self, payloads: List[Dict[str, Any]]) -> Dict[str, Any]:
-        report = {"added": [], "updated": [], "skipped_locked": 0, "skipped_ignored": 0}
+        report = {"added": [], "updated": [], "merged": [], "skipped_locked": 0, "skipped_ignored": 0}
         if not self.enabled:
             logger.info(f"Supabase désactivé (mode simulation) : {len(payloads)} événement(s) web prêt(s).")
             return report
 
         ignored_ids = self.fetch_ignored_external_ids()
         existing_map = self.fetch_existing_ai_events()
+        all_events = self.fetch_all_events_for_dedup()
 
         for payload in payloads:
             ext_id = payload["external_id"]
@@ -250,9 +380,28 @@ class SupabaseSync:
                 except Exception as e:
                     logger.warning(f"Échec mise à jour événement web '{payload['title']}': {e}")
             else:
+                dup = next((ev for ev in all_events if are_events_duplicates(ev, payload)), None)
+                if dup:
+                    if not dup.get("ai_locked"):
+                        merge_patch = _build_merge_patch(dup, payload)
+                        if merge_patch:
+                            try:
+                                self._patch("events", {"id": dup["id"]}, merge_patch)
+                                dup.update(merge_patch)
+                            except Exception as e:
+                                logger.warning(f"Échec fusion événement web '{payload['title']}': {e}")
+                    logger.info(
+                        "Doublon détecté et fusionné : '%s' -> '%s'",
+                        payload.get("title"),
+                        dup.get("title"),
+                    )
+                    report["merged"].append(payload["title"])
+                    continue
+
                 try:
-                    self._insert("events", payload)
+                    inserted = self._insert("events", payload)
                     report["added"].append(payload["title"])
+                    all_events.append(inserted or payload)
                 except Exception as e:
                     logger.warning(f"Échec insertion événement web '{payload['title']}': {e}")
 
@@ -266,6 +415,7 @@ class SupabaseSync:
 
         ignored_ids = self.fetch_ignored_external_ids()
         existing_map = self.fetch_existing_ai_events()
+        all_events = self.fetch_all_events_for_dedup()
 
         for payload in payloads:
             ext_id = payload["external_id"]
@@ -275,9 +425,13 @@ class SupabaseSync:
             if ext_id in existing_map:
                 report["skipped_existing"] += 1
                 continue
+            if any(are_events_duplicates(ev, payload) for ev in all_events):
+                report["skipped_existing"] += 1
+                continue
             try:
-                self._insert("events", payload)
+                inserted = self._insert("events", payload)
                 report["added_pending"].append(payload["title"])
+                all_events.append(inserted or payload)
             except Exception as e:
                 logger.warning(f"Échec insertion événement Gmail '{payload['title']}': {e}")
 

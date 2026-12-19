@@ -12,7 +12,7 @@ from src.ai.schemas import EmailExtractedEvent
 from src.notifications.telegram_bot import TelegramNotifier
 from src.notifications.whatsapp_bot import WhatsAppNotifier, split_whatsapp_message
 from src.scrapers.gmail_scraper import parse_email_message
-from src.storage.supabase_sync import SupabaseSync
+from src.storage.supabase_sync import SupabaseSync, are_events_duplicates
 
 
 class TestSupabaseSyncAndWhatsApp(unittest.TestCase):
@@ -134,6 +134,118 @@ class TestSupabaseSyncAndWhatsApp(unittest.TestCase):
         err_resp.json.return_value = {"ok": False}
         with patch("src.notifications.telegram_bot.requests.post", return_value=err_resp):
             self.assertFalse(notifier.send_briefing("Test briefing"))
+
+    def test_duplicate_detection_and_merge(self):
+        self.assertTrue(
+            are_events_duplicates(
+                {
+                    "title": "Conseil Communautaire",
+                    "start_time": "2026-12-21T19:00:00+01:00",
+                    "category": "Conseil Intercommunal",
+                },
+                {
+                    "title": "Conseil Intercommunal de Haut Pays du Velay Communauté",
+                    "start_time": "2026-12-21T19:00:00+01:00",
+                    "category": "Conseil Intercommunal",
+                },
+            )
+        )
+        self.assertTrue(
+            are_events_duplicates(
+                {
+                    "title": "Offre d'emploi : Agent d'accueil et d'entretien à la piscine intercommunale",
+                    "start_time": "2026-12-31T23:00:00+00:00",
+                    "category": "Services & Déchets",
+                },
+                {
+                    "title": "Haut Pays du Velay Communauté - Offres d'emploi",
+                    "start_time": "2027-01-01T05:30:00+00:00",
+                    "category": "Services & Déchets",
+                },
+            )
+        )
+        self.assertTrue(
+            are_events_duplicates(
+                {
+                    "title": "Animations et festivités de décembre sur le Haut Pays du Velay",
+                    "start_time": "2026-11-30T23:00:00+00:00",
+                    "category": "Événement Culturel",
+                },
+                {
+                    "title": "Calendrier des fêtes de décembre 2026",
+                    "start_time": "2026-11-30T23:00:00+00:00",
+                    "category": "Événement Culturel",
+                },
+            )
+        )
+        self.assertFalse(
+            are_events_duplicates(
+                {
+                    "title": "Commission Enfance",
+                    "start_time": "2026-11-30T18:00:00+01:00",
+                    "category": "Commission",
+                },
+                {
+                    "title": "Calendrier des fêtes de décembre 2026",
+                    "start_time": "2026-11-30T23:00:00+00:00",
+                    "category": "Événement Culturel",
+                },
+            )
+        )
+        self.assertFalse(
+            are_events_duplicates(
+                {
+                    "title": "Conseil municipal",
+                    "start_time": "2026-12-14T19:00:00+01:00",
+                    "category": "Conseil Communal",
+                },
+                {
+                    "title": "Conseil municipal",
+                    "start_time": "2027-02-16T19:00:00+01:00",
+                    "category": "Conseil Communal",
+                },
+            )
+        )
+
+        sync = SupabaseSync(supabase_url="https://demo.supabase.co", service_role_key="secret")
+        existing_manual = {
+            "id": "manual-1",
+            "title": "Conseil Communautaire",
+            "description": "",
+            "location": "Salle HPVC",
+            "start_time": "2026-12-21T19:00:00+01:00",
+            "category": "Conseil Intercommunal",
+            "source_url": None,
+            "ai_locked": False,
+        }
+        incoming_web = {
+            "external_id": "web_hpvc_123",
+            "title": "Conseil Intercommunal de Haut Pays du Velay Communauté",
+            "description": "Ordre du jour publié sur Illiwap",
+            "location": "Autre lieu",
+            "start_time": "2026-12-21T19:00:00+01:00",
+            "category": "Conseil Intercommunal",
+            "source_url": "https://station.illiwap.com/test",
+        }
+        with (
+            patch.object(sync, "fetch_ignored_external_ids", return_value=set()),
+            patch.object(sync, "fetch_existing_ai_events", return_value={}),
+            patch.object(sync, "fetch_all_events_for_dedup", return_value=[existing_manual]),
+            patch.object(sync, "_patch", return_value=existing_manual) as mock_patch,
+            patch.object(sync, "_insert") as mock_insert,
+        ):
+            report = sync.sync_web_events([incoming_web])
+
+        mock_insert.assert_not_called()
+        mock_patch.assert_called_once_with(
+            "events",
+            {"id": "manual-1"},
+            {
+                "description": "Ordre du jour publié sur Illiwap",
+                "source_url": "https://station.illiwap.com/test",
+            },
+        )
+        self.assertEqual(len(report["merged"]), 1)
 
 
 if __name__ == "__main__":
