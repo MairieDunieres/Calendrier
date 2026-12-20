@@ -254,7 +254,7 @@ Retourne l'objet JSON correspondant au schéma attendu."""
 
         digest_src = hashlib.sha1(pdf_text[:2000].encode("utf-8")).hexdigest() if has_text else str(len(page_image_urls))
         cache_key = hashlib.sha256(
-            "|".join(["calameo_multi_v2", str(ref.year), bkcode, str(len(pdf_text)), digest_src]).encode("utf-8")
+            "|".join(["calameo_multi_v3", str(ref.year), bkcode, str(len(pdf_text)), digest_src]).encode("utf-8")
         ).hexdigest()
 
         cached = self._cache.get(cache_key)
@@ -269,13 +269,11 @@ Retourne l'objet JSON correspondant au schéma attendu."""
         doc_title = normalize_text(str(cal.get("title") or pub.title))
         prompt = f"""Analyse cet agenda officiel Calaméo intitulé '{doc_title}' (source : '{pub.source_name}', année de référence : {ref.year}, aujourd'hui : {ref.isoformat()}).
 
-Extrais UNIQUEMENT les événements publics datés pertinents pour un calendrier municipal citoyen de Dunières (max 25).
+Extrais TOUS les événements publics non commerciaux datés distincts du territoire (max 40).
 
-RÈGLES STRICTES DE FILTRAGE (anti-saturation) :
+RÈGLES DE FILTRAGE :
 1. EXCLUSION DU COMMERCIAL PRIVÉ : ignore systématiquement les offres commerciales privées (séances/nocturnes de spa, dégustations ou soirées chez des cavistes/bars à vin, brunchs/menus ou cours de cuisine de restaurants, ventes privées ou animations commerciales de boutiques, séances payantes récurrentes de yoga/sophrologie/bien-être hors grand événement associatif).
-2. PÉRIMÈTRE GÉOGRAPHIQUE :
-   - À Dunières : garde tous les événements publics associatifs, culturels, citoyens, sportifs, santé/services, expositions, cinéma et fêtes locales.
-   - Dans les autres communes du Haut Pays du Velay (Montfaucon-en-Velay, Riotord, Raucoules, Saint-Bonnet-le-Froid, Saint-Romain-Lachalm, Montregard, Saint-Julien-Molhesabate) : ne garde QUE les temps forts majeurs ou d'utilité publique (don du sang, Téléthon, marchés de Noël, fêtes de village, grands concerts/spectacles, événements intercommunaux HPVC). Ignore les petits ateliers locaux (couture, scrabble, aquarelle, pyrogravure, etc.) et les activités commerciales.
+2. PÉRIMÈTRE TERRITORIAL COMPLET (non commercial) : garde tous les événements publics associatifs, culturels, sportifs, ateliers locaux, jeunesse, santé/services, cinéma, expositions, concerts, marchés et fêtes de Dunières ET de toutes les autres communes du Haut Pays du Velay (Montfaucon-en-Velay, Riotord, Raucoules, Saint-Bonnet-le-Froid, Saint-Romain-Lachalm, Montregard, Saint-Julien-Molhesabate). Précise toujours le nom exact de la commune dans location afin que le calendrier puisse distinguer automatiquement Dunières du reste du territoire.
 3. Ignore les publicités et pages de garde sans événement daté.
 
 Pour chaque événement retenu :

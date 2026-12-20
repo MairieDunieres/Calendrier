@@ -2,12 +2,82 @@
 Générateur du flux global iCalendar (public/calendar.ics) conforme RFC 5545.
 """
 
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
 PARIS_TZ = ZoneInfo("Europe/Paris")
+
+INTERNAL_CATEGORIES = {
+    "Conseil Communal",
+    "Conseil Intercommunal",
+    "Commission",
+    "Rendez-vous",
+}
+
+NEIGHBOR_COMMUNE_TOKENS = (
+    "montfaucon",
+    "riotord",
+    "raucoules",
+    "saint-bonnet",
+    "st-bonnet",
+    "saint bonnet",
+    "st bonnet",
+    "saint-romain",
+    "st-romain",
+    "saint romain",
+    "st romain",
+    "montregard",
+    "saint-julien",
+    "st-julien",
+    "saint julien",
+    "st julien",
+    "tence",
+    "lapte",
+    "grazac",
+    "yssingeaux",
+    "brioude",
+    "le puy",
+    "monistrol",
+    "sainte-sigolene",
+    "les villettes",
+)
+
+
+def _normalize_scope_text(value: Any) -> str:
+    text = str(value or "").lower()
+    normalized = unicodedata.normalize("NFD", text)
+    return "".join(ch for ch in normalized if unicodedata.category(ch) != "Mn")
+
+
+def is_territory_event(ev: Dict[str, Any]) -> bool:
+    """Retourne True si l'événement public concerne une commune voisine hors Dunières."""
+    if not ev:
+        return False
+    ai_meta = ev.get("ai_metadata") or {}
+    if isinstance(ai_meta, dict):
+        if ai_meta.get("scope") == "dunieres":
+            return False
+        if ai_meta.get("scope") == "territory":
+            return True
+    if ev.get("is_private") or ev.get("category") in INTERNAL_CATEGORIES:
+        return False
+
+    loc = _normalize_scope_text(ev.get("location"))
+    if "dunieres" in loc:
+        return False
+    if any(token in loc for token in NEIGHBOR_COMMUNE_TOKENS):
+        return True
+
+    title = _normalize_scope_text(ev.get("title"))
+    if "dunieres" in title:
+        return False
+    if any(token in title for token in NEIGHBOR_COMMUNE_TOKENS):
+        return True
+
+    return False
 
 
 def _escape_ics_text(value: str) -> str:
@@ -46,7 +116,7 @@ def _fold_ics_line(line: str) -> str:
     return "\r\n".join(chunks)
 
 
-def build_ics_from_supabase_events(events: List[Dict[str, Any]]) -> str:
+def build_ics_from_supabase_events(events: List[Dict[str, Any]], include_territory: bool = False) -> str:
     dtstamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = [
         "BEGIN:VCALENDAR",
@@ -60,6 +130,8 @@ def build_ics_from_supabase_events(events: List[Dict[str, Any]]) -> str:
 
     for ev in events:
         if ev.get("is_private") or ev.get("status") != "approved":
+            continue
+        if not include_territory and is_territory_event(ev):
             continue
         start_raw = ev.get("start_time")
         end_raw = ev.get("end_time") or start_raw

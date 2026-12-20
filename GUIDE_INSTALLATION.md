@@ -3,7 +3,7 @@
 Ce guide décrit la configuration complète (à réaliser une seule fois) pour activer :
 1. Les 3 niveaux d'accès (**Tout public**, **Conseil Municipal**, **Admin**),
 2. Les inscriptions / présences sur les événements (RSVP RGPD),
-3. L'import automatique Web + lecture de `mj.dunieres@gmail.com` par l'IA (**Gemini 3.5 Flash Lite**), avec **dédoublonnage / fusion automatique** sur la même journée, bornage des événements multi-jours, extraction multi-événements des agendas **Calaméo** (filtrage anti-saturation : événements à venir uniquement, exclusion du commercial privé, priorité Dunières + temps forts/utilité publique HPVC, envoyés en validation **Admin**), et flux presse locale (*La Commère 43*, *Le Progrès*) également soumis à validation **Admin**,
+3. L'import automatique Web + lecture de `mj.dunieres@gmail.com` par l'IA (**Gemini 3.5 Flash Lite**), avec **dédoublonnage / fusion automatique** sur la même journée, bornage des événements multi-jours, extraction multi-événements des agendas **Calaméo** (tous les événements publics à venir du Haut Pays du Velay hors offres commerciales privées, envoyés en validation **Admin**), et flux presse locale (*La Commère 43*, *Le Progrès*) également soumis à validation **Admin**. La vue publique affiche **Dunières par défaut** avec un bouton 1 clic **« Tout le territoire »**,
 4. Le briefing quotidien **Telegram** à **07h30** *(WhatsApp CallMeBot reste disponible en option)*,
 5. L'accès rapide à la modération via `#admin` (ouverture automatique de la fenêtre de connexion Admin si déconnecté).
 
@@ -107,8 +107,9 @@ Le workflow [`deploy-pages.yml`](.github/workflows/deploy-pages.yml) compile l'a
 2. Cliquez sur **Run workflow**.
 3. En ~1–2 minutes :
    - Les événements officiels Illiwap sont publiés automatiquement après classification par **Gemini 3.5 Flash Lite**, dédoublonnage/fusion et bornage (les durées > 7 jours sont ramenées au jour de début).
-   - La presse locale (*La Commère 43*, *Le Progrès*), les agendas **Calaméo** (événements à venir filtrés anti-saturation) et vos nouveaux mails arrivent dans l'onglet **Demandes** de l'espace **Admin** pour arbitrage (tout rejet est mémorisé dans `ai_ignored_events` pour ne plus revenir).
-   - Le fichier `public/calendar.ics` est régénéré et poussé automatiquement.
+   - La presse locale (*La Commère 43*, *Le Progrès*), les agendas **Calaméo** (tous les événements publics à venir du territoire hors offres commerciales privées) et vos nouveaux mails arrivent dans l'onglet **Demandes** de l'espace **Admin**, avec filtre **`Dunières` / `Territoire`** et boutons **Tout valider** / **Tout rejeter** (tout rejet est mémorisé dans `ai_ignored_events` pour ne plus revenir).
+   - Sur le calendrier public, la vue de base est centrée sur **Dunières** ; un bouton 1 clic **« Tout le territoire »** permet d'afficher le reste du Haut Pays du Velay.
+   - Le fichier `public/calendar.ics` (abonnement téléphone) reste centré sur **Dunières** par défaut et est régénéré/poussé automatiquement.
    - Vous recevez votre briefing complet sur **Telegram** avec un lien direct `#admin`.
 4. Désormais, le robot tourne automatiquement **chaque matin autour de 07h23–07h30** (heure de Paris, gestion été/hiver basée sur le décalage horaire pour résister aux retards éventuels de GitHub Actions).
    - *(Optionnel)* Pour une ponctualité exacte à la minute, vous pouvez utiliser un déclencheur externe gratuit (ex. `cron-job.org`) appelant l'API GitHub `workflow_dispatch` à 07h30 heure de Paris.

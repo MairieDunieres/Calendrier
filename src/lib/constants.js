@@ -102,3 +102,65 @@ export const SOURCE_TYPE_LABELS = {
   gmail_ai: 'Mail IA',
   public_submission: 'Proposition citoyenne',
 };
+
+const NEIGHBOR_COMMUNE_TOKENS = [
+  'montfaucon',
+  'riotord',
+  'raucoules',
+  'saint-bonnet',
+  'st-bonnet',
+  'saint bonnet',
+  'st bonnet',
+  'saint-romain',
+  'st-romain',
+  'saint romain',
+  'st romain',
+  'montregard',
+  'saint-julien',
+  'st-julien',
+  'saint julien',
+  'st julien',
+  'tence',
+  'lapte',
+  'grazac',
+  'yssingeaux',
+  'brioude',
+  'le puy',
+  'monistrol',
+  'sainte-sigolene',
+  'les villettes',
+];
+
+function normalizeScopeText(value) {
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+export function getEventScope(event) {
+  if (!event) return 'dunieres';
+  if (event.ai_metadata?.scope === 'dunieres') return 'dunieres';
+  if (event.ai_metadata?.scope === 'territory') return 'territory';
+  if (event.is_private || INTERNAL_CATEGORIES.includes(event.category)) {
+    return 'dunieres';
+  }
+
+  const loc = normalizeScopeText(event.location);
+  if (loc.includes('dunieres')) return 'dunieres';
+  if (NEIGHBOR_COMMUNE_TOKENS.some((token) => loc.includes(token))) {
+    return 'territory';
+  }
+
+  const title = normalizeScopeText(event.title);
+  if (title.includes('dunieres')) return 'dunieres';
+  if (NEIGHBOR_COMMUNE_TOKENS.some((token) => title.includes(token))) {
+    return 'territory';
+  }
+
+  return 'dunieres';
+}
+
+export function isTerritoryEvent(event) {
+  return getEventScope(event) === 'territory';
+}

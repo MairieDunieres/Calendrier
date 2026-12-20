@@ -33,11 +33,13 @@ import {
   Copy,
   Download,
   Filter,
+  Globe,
 } from 'lucide-react';
 import {
   CATEGORIES,
   getCategoryStyle,
   getCategoryDot,
+  isTerritoryEvent,
 } from '../../lib/constants';
 import { downloadCalendarIcs, getGlobalIcsUrl } from '../../lib/calendarExport';
 import { useToast } from '../../contexts/ToastContext';
@@ -57,13 +59,22 @@ export default function CalendarComponent({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [visibilityFilter, setVisibilityFilter] = useState('all'); // 'all' | 'private' | 'public'
+  const [showTerritory, setShowTerritory] = useState(false);
   const [showFiltersMobile, setShowFiltersMobile] = useState(false);
   const [showSubscribeModal, setShowSubscribeModal] = useState(false);
 
-  // Filtrage combiné (recherche + visibilité + catégories)
+  const territoryCount = useMemo(
+    () => events.filter((evt) => isTerritoryEvent(evt)).length,
+    [events]
+  );
+
+  // Filtrage combiné (périmètre + recherche + visibilité + catégories)
   const filteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return events.filter((evt) => {
+      if (!showTerritory && isTerritoryEvent(evt)) {
+        return false;
+      }
       if (isMember) {
         if (visibilityFilter === 'private' && !evt.is_private) return false;
         if (visibilityFilter === 'public' && evt.is_private) return false;
@@ -86,7 +97,7 @@ export default function CalendarComponent({
       }
       return true;
     });
-  }, [events, isMember, visibilityFilter, selectedCategories, searchQuery]);
+  }, [events, showTerritory, isMember, visibilityFilter, selectedCategories, searchQuery]);
 
   // Groupement des événements par date O(N)
   const eventsByDate = useMemo(() => {
@@ -283,6 +294,58 @@ export default function CalendarComponent({
               )}
             </button>
           </div>
+        </div>
+
+        {/* Sélecteur de périmètre (Dunières par défaut / Tout le territoire en 1 clic) */}
+        <div className="flex items-center justify-between gap-2 px-2.5 sm:px-4 pb-2.5">
+          <div
+            className="inline-flex bg-slate-100 p-0.5 rounded-lg text-xs sm:text-sm"
+            role="group"
+            aria-label="Périmètre géographique"
+          >
+            <button
+              type="button"
+              onClick={() => setShowTerritory(false)}
+              aria-pressed={!showTerritory}
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
+                !showTerritory
+                  ? 'bg-white shadow-sm text-blue-700'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <MapPin size={13} aria-hidden="true" />
+              <span>Dunières</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowTerritory(true)}
+              aria-pressed={showTerritory}
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
+                showTerritory
+                  ? 'bg-white shadow-sm text-emerald-700'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Globe size={13} aria-hidden="true" />
+              <span>Tout le territoire</span>
+              {territoryCount > 0 && (
+                <span
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                    showTerritory
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-slate-200 text-slate-700'
+                  }`}
+                >
+                  +{territoryCount}
+                </span>
+              )}
+            </button>
+          </div>
+          {showTerritory && (
+            <span className="hidden sm:inline text-xs text-emerald-700 font-medium">
+              Haut Pays du Velay inclus
+            </span>
+          )}
         </div>
 
         {/* Ligne 2 : Recherche + Filtre visibilité (membres) */}

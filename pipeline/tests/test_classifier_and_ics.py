@@ -16,7 +16,7 @@ from src.main import is_calameo_event_upcoming
 from src.scrapers.base_scraper import RawPublication
 from src.scrapers.commere43_scraper import Commere43Scraper
 from src.storage.supabase_sync import SupabaseSync
-from src.utils.ics_builder import build_ics_from_supabase_events
+from src.utils.ics_builder import build_ics_from_supabase_events, is_territory_event
 
 
 class TestUnifiedClassifierAndIcs(unittest.TestCase):
@@ -251,6 +251,81 @@ class TestUnifiedClassifierAndIcs(unittest.TestCase):
         self.assertTrue(is_calameo_event_upcoming(date(2027, 1, 10), None, ref, max_allowed))
         # Événement au-delà de max_allowed
         self.assertFalse(is_calameo_event_upcoming(date(2027, 12, 21), None, ref, max_allowed))
+
+    def test_territory_detection_and_ics_default_dunieres_only(self):
+        ev_dunieres = {
+            "id": "e1",
+            "title": "Concert de Noël",
+            "location": "Église, Dunières",
+            "category": "Événement Culturel",
+            "status": "approved",
+            "is_private": False,
+            "start_time": "2026-12-20T17:00:00+01:00",
+            "end_time": "2026-12-20T19:00:00+01:00",
+        }
+        ev_raucoules = {
+            "id": "e2",
+            "title": "Collecte de don du sang",
+            "location": "Salle polyvalente, Raucoules",
+            "category": "Services & Déchets",
+            "status": "approved",
+            "is_private": False,
+            "start_time": "2026-12-21T14:30:00+01:00",
+            "end_time": "2026-12-21T18:00:00+01:00",
+        }
+        ev_montfaucon = {
+            "id": "e3",
+            "title": "Marché solidaire",
+            "location": "Montfaucon-en-Velay",
+            "category": "Événement Associatif",
+            "status": "approved",
+            "is_private": False,
+            "start_time": "2026-12-22T09:00:00+01:00",
+            "end_time": "2026-12-22T12:00:00+01:00",
+        }
+        ev_riotord = {
+            "id": "e4",
+            "title": "Marché de Noël de Riotord",
+            "location": "Salle des fêtes, Riotord",
+            "category": "Événement Associatif",
+            "status": "approved",
+            "is_private": False,
+            "start_time": "2026-12-23T14:00:00+01:00",
+            "end_time": "2026-12-23T17:00:00+01:00",
+        }
+        ev_conseil = {
+            "id": "e5",
+            "title": "Conseil Communautaire",
+            "location": "Saint-Bonnet-le-Froid",
+            "category": "Conseil Intercommunal",
+            "status": "approved",
+            "is_private": False,
+            "start_time": "2026-12-21T19:00:00+01:00",
+            "end_time": "2026-12-21T21:00:00+01:00",
+        }
+
+        self.assertFalse(is_territory_event(ev_dunieres))
+        self.assertTrue(is_territory_event(ev_raucoules))
+        self.assertTrue(is_territory_event(ev_montfaucon))
+        self.assertTrue(is_territory_event(ev_riotord))
+        self.assertFalse(is_territory_event(ev_conseil))
+
+        ics_default = build_ics_from_supabase_events(
+            [ev_dunieres, ev_raucoules, ev_montfaucon, ev_riotord, ev_conseil]
+        )
+        self.assertIn("Concert de Noël", ics_default)
+        self.assertIn("Conseil Communautaire", ics_default)
+        self.assertNotIn("Collecte de don du sang", ics_default)
+        self.assertNotIn("Marché solidaire", ics_default)
+        self.assertNotIn("Marché de Noël de Riotord", ics_default)
+
+        ics_all = build_ics_from_supabase_events(
+            [ev_dunieres, ev_raucoules, ev_montfaucon, ev_riotord, ev_conseil],
+            include_territory=True,
+        )
+        self.assertIn("Collecte de don du sang", ics_all)
+        self.assertIn("Marché solidaire", ics_all)
+        self.assertIn("Marché de Noël de Riotord", ics_all)
 
 
 if __name__ == "__main__":

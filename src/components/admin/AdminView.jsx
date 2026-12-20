@@ -18,8 +18,10 @@ import {
   Lock,
   Globe,
   UserPlus,
+  MapPin,
+  Sparkles,
 } from 'lucide-react';
-import { getCategoryStyle } from '../../lib/constants';
+import { getCategoryStyle, isTerritoryEvent } from '../../lib/constants';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
@@ -33,6 +35,8 @@ export default function AdminView() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [editingEvent, setEditingEvent] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [pendingScopeFilter, setPendingScopeFilter] = useState('all'); // 'all' | 'dunieres' | 'territory'
+  const [bulkProcessing, setBulkProcessing] = useState(false);
 
   if (authLoading) {
     return (
@@ -64,6 +68,68 @@ export default function AdminView() {
   }
 
   const pendingEvents = events.filter((e) => e.status === 'pending');
+  const pendingDunieresCount = pendingEvents.filter((e) => !isTerritoryEvent(e)).length;
+  const pendingTerritoryCount = pendingEvents.filter((e) => isTerritoryEvent(e)).length;
+  const filteredPendingEvents = pendingEvents.filter((e) => {
+    if (pendingScopeFilter === 'dunieres') return !isTerritoryEvent(e);
+    if (pendingScopeFilter === 'territory') return isTerritoryEvent(e);
+    return true;
+  });
+
+  const handleBulkApprove = async () => {
+    if (filteredPendingEvents.length === 0) return;
+    if (
+      !window.confirm(
+        `Valider les ${filteredPendingEvents.length} demande(s) affichée(s) ?`
+      )
+    ) {
+      return;
+    }
+    setBulkProcessing(true);
+    try {
+      for (const evt of filteredPendingEvents) {
+        await updateEvent(evt.id, {
+          status: 'approved',
+          is_private: Boolean(evt.is_private),
+        });
+      }
+      addToast(
+        `${filteredPendingEvents.length} événement(s) validé(s).`,
+        'success'
+      );
+    } catch (err) {
+      console.error(err);
+      addToast(err.message || 'Erreur lors de la validation groupée.', 'error');
+    } finally {
+      setBulkProcessing(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (filteredPendingEvents.length === 0) return;
+    if (
+      !window.confirm(
+        `Rejeter et supprimer les ${filteredPendingEvents.length} demande(s) affichée(s) ? Les événements IA rejetés ne reviendront plus.`
+      )
+    ) {
+      return;
+    }
+    setBulkProcessing(true);
+    try {
+      for (const evt of filteredPendingEvents) {
+        await deleteEvent(evt.id);
+      }
+      addToast(
+        `${filteredPendingEvents.length} demande(s) rejetée(s).`,
+        'info'
+      );
+    } catch (err) {
+      console.error(err);
+      addToast(err.message || 'Erreur lors du rejet groupé.', 'error');
+    } finally {
+      setBulkProcessing(false);
+    }
+  };
 
   const handleApprove = async (event, overridePrivate) => {
     const isPrivate =
@@ -103,35 +169,106 @@ export default function AdminView() {
 
     return (
       <div className="space-y-4">
-        {pendingEvents.map((event) => {
-          const isGmail = event.source_type === 'gmail_ai';
-          const mailFrom = event.ai_metadata?.mail_from;
-          const mailSubject = event.ai_metadata?.mail_subject;
+        <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex bg-slate-100 p-0.5 rounded-lg text-xs sm:text-sm w-fit">
+            {[
+              { id: 'all', label: `Toutes (${pendingEvents.length})` },
+              { id: 'dunieres', label: `Dunières (${pendingDunieresCount})` },
+              { id: 'territory', label: `Territoire (${pendingTerritoryCount})` },
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setPendingScopeFilter(opt.id)}
+                className={`px-2.5 sm:px-3 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
+                  pendingScopeFilter === opt.id
+                    ? 'bg-white shadow-sm text-blue-700'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
 
-          return (
-            <div
-              key={event.id}
-              className="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center"
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={bulkProcessing || filteredPendingEvents.length === 0}
+              onClick={handleBulkApprove}
+              className="flex items-center justify-center gap-1.5 px-3 py-1.5 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded-lg text-xs sm:text-sm font-medium transition-colors"
             >
-              <div className="flex-grow space-y-2 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  {isGmail ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
-                      <Mail size={12} /> Détecté dans Gmail
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
-                      <UserPlus size={12} /> Proposition publique
-                    </span>
-                  )}
+              <Check size={15} aria-hidden="true" />
+              <span>Tout valider ({filteredPendingEvents.length})</span>
+            </button>
+            <button
+              type="button"
+              disabled={bulkProcessing || filteredPendingEvents.length === 0}
+              onClick={handleBulkDelete}
+              className="flex items-center justify-center gap-1.5 px-3 py-1.5 bg-red-100 hover:bg-red-200 disabled:opacity-50 text-red-700 rounded-lg text-xs sm:text-sm font-medium transition-colors"
+            >
+              <Trash2 size={15} aria-hidden="true" />
+              <span>Tout rejeter ({filteredPendingEvents.length})</span>
+            </button>
+          </div>
+        </div>
 
-                  <span
-                    className={`px-2 py-0.5 text-xs font-medium rounded ${getCategoryStyle(
-                      event.category
-                    )}`}
-                  >
-                    {event.category}
-                  </span>
+        {filteredPendingEvents.length === 0 ? (
+          <div className="text-center p-10 text-slate-500 bg-white rounded-xl border border-slate-200">
+            Aucune demande dans ce périmètre.
+          </div>
+        ) : (
+          filteredPendingEvents.map((event) => {
+            const isGmail = event.source_type === 'gmail_ai';
+            const isWebAi = event.source_type === 'web_ai';
+            const isCalameo =
+              event.attachment_type === 'calameo' ||
+              event.external_id?.startsWith('calameo_');
+            const isTerritory = isTerritoryEvent(event);
+            const mailFrom = event.ai_metadata?.mail_from;
+            const mailSubject = event.ai_metadata?.mail_subject;
+
+            return (
+              <div
+                key={event.id}
+                className="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center"
+              >
+                <div className="flex-grow space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isGmail ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
+                        <Mail size={12} /> Détecté dans Gmail
+                      </span>
+                    ) : isWebAi ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">
+                        <Sparkles size={12} />{' '}
+                        {isCalameo
+                          ? 'Agenda Calaméo'
+                          : event.source_name || 'Import Web IA'}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                        <UserPlus size={12} /> Proposition publique
+                      </span>
+                    )}
+
+                    {isTerritory ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <Globe size={11} aria-hidden="true" /> Territoire
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                        <MapPin size={11} aria-hidden="true" /> Dunières
+                      </span>
+                    )}
+
+                    <span
+                      className={`px-2 py-0.5 text-xs font-medium rounded ${getCategoryStyle(
+                        event.category
+                      )}`}
+                    >
+                      {event.category}
+                    </span>
 
                   <button
                     type="button"
@@ -225,10 +362,11 @@ export default function AdminView() {
                   <Trash2 size={17} aria-hidden="true" />
                   <span>Rejeter</span>
                 </button>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     );
   };
