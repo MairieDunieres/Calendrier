@@ -254,7 +254,7 @@ Retourne l'objet JSON correspondant au schéma attendu."""
 
         digest_src = hashlib.sha1(pdf_text[:2000].encode("utf-8")).hexdigest() if has_text else str(len(page_image_urls))
         cache_key = hashlib.sha256(
-            "|".join(["calameo_multi_v1", str(ref.year), bkcode, str(len(pdf_text)), digest_src]).encode("utf-8")
+            "|".join(["calameo_multi_v2", str(ref.year), bkcode, str(len(pdf_text)), digest_src]).encode("utf-8")
         ).hexdigest()
 
         cached = self._cache.get(cache_key)
@@ -269,9 +269,17 @@ Retourne l'objet JSON correspondant au schéma attendu."""
         doc_title = normalize_text(str(cal.get("title") or pub.title))
         prompt = f"""Analyse cet agenda officiel Calaméo intitulé '{doc_title}' (source : '{pub.source_name}', année de référence : {ref.year}, aujourd'hui : {ref.isoformat()}).
 
-Extrais TOUS les événements publics datés distincts figurant dans ce document (max 40).
-Pour chaque événement :
-- is_public_interest = true (ignore les publicités commerciales pures et les pages de garde sans événement)
+Extrais UNIQUEMENT les événements publics datés pertinents pour un calendrier municipal citoyen de Dunières (max 25).
+
+RÈGLES STRICTES DE FILTRAGE (anti-saturation) :
+1. EXCLUSION DU COMMERCIAL PRIVÉ : ignore systématiquement les offres commerciales privées (séances/nocturnes de spa, dégustations ou soirées chez des cavistes/bars à vin, brunchs/menus ou cours de cuisine de restaurants, ventes privées ou animations commerciales de boutiques, séances payantes récurrentes de yoga/sophrologie/bien-être hors grand événement associatif).
+2. PÉRIMÈTRE GÉOGRAPHIQUE :
+   - À Dunières : garde tous les événements publics associatifs, culturels, citoyens, sportifs, santé/services, expositions, cinéma et fêtes locales.
+   - Dans les autres communes du Haut Pays du Velay (Montfaucon-en-Velay, Riotord, Raucoules, Saint-Bonnet-le-Froid, Saint-Romain-Lachalm, Montregard, Saint-Julien-Molhesabate) : ne garde QUE les temps forts majeurs ou d'utilité publique (don du sang, Téléthon, marchés de Noël, fêtes de village, grands concerts/spectacles, événements intercommunaux HPVC). Ignore les petits ateliers locaux (couture, scrabble, aquarelle, pyrogravure, etc.) et les activités commerciales.
+3. Ignore les publicités et pages de garde sans événement daté.
+
+Pour chaque événement retenu :
+- is_public_interest = true
 - start_date OBLIGATOIRE au format YYYY-MM-DD (et end_date si plusieurs jours)
 - start_time et end_time au format 24h HH:MM si indiqués, sinon null
 - location : lieu précis en précisant le nom de la commune (ex. 'Salle des fêtes, Dunières')

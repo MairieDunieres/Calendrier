@@ -12,6 +12,7 @@ if str(PIPELINE_ROOT) not in sys.path:
 from src.ai.classifier import GeminiClassifier
 from src.ai.schemas import ClassifiedEvent
 from src.enrichment.calameo_resolver import CalameoResolver
+from src.main import is_calameo_event_upcoming
 from src.scrapers.base_scraper import RawPublication
 from src.scrapers.commere43_scraper import Commere43Scraper
 from src.storage.supabase_sync import SupabaseSync
@@ -234,6 +235,22 @@ class TestUnifiedClassifierAndIcs(unittest.TestCase):
         self.assertEqual(len(pubs), 1)
         self.assertIn("Dunières", pubs[0].title)
         self.assertEqual(pubs[0].id, "lacommere43_12345")
+
+    def test_calameo_upcoming_filter(self):
+        ref = date(2026, 12, 20)
+        max_allowed = date(2027, 12, 20)
+
+        # Événement passé
+        self.assertFalse(is_calameo_event_upcoming(date(2026, 12, 19), None, ref, max_allowed))
+        # Événement du jour
+        self.assertTrue(is_calameo_event_upcoming(date(2026, 12, 20), None, ref, max_allowed))
+        # Événement multi-jours commencé hier mais se terminant aujourd'hui ou demain
+        self.assertTrue(is_calameo_event_upcoming(date(2026, 12, 19), date(2026, 12, 20), ref, max_allowed))
+        self.assertTrue(is_calameo_event_upcoming(date(2026, 12, 19), date(2026, 12, 21), ref, max_allowed))
+        # Événement futur dans l'horizon
+        self.assertTrue(is_calameo_event_upcoming(date(2027, 1, 10), None, ref, max_allowed))
+        # Événement au-delà de max_allowed
+        self.assertFalse(is_calameo_event_upcoming(date(2027, 12, 21), None, ref, max_allowed))
 
 
 if __name__ == "__main__":

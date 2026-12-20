@@ -58,6 +58,9 @@ export const AuthProvider = ({ children }) => {
       password,
     });
     if (error) throw error;
+    if (data?.session) {
+      setSession(data.session);
+    }
     purgeLegacyCredentials();
     return data;
   };

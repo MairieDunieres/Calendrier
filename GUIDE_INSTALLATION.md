@@ -3,7 +3,7 @@
 Ce guide décrit la configuration complète (à réaliser une seule fois) pour activer :
 1. Les 3 niveaux d'accès (**Tout public**, **Conseil Municipal**, **Admin**),
 2. Les inscriptions / présences sur les événements (RSVP RGPD),
-3. L'import automatique Web + lecture de `mj.dunieres@gmail.com` par l'IA (**Gemini 3.5 Flash Lite**), avec **dédoublonnage / fusion automatique** sur la même journée et bornage des événements multi-jours,
+3. L'import automatique Web + lecture de `mj.dunieres@gmail.com` par l'IA (**Gemini 3.5 Flash Lite**), avec **dédoublonnage / fusion automatique** sur la même journée, bornage des événements multi-jours, extraction multi-événements des agendas **Calaméo** (filtrage anti-saturation : événements à venir uniquement, exclusion du commercial privé, priorité Dunières + temps forts/utilité publique HPVC, envoyés en validation **Admin**), et flux presse locale (*La Commère 43*, *Le Progrès*) également soumis à validation **Admin**,
 4. Le briefing quotidien **Telegram** à **07h30** *(WhatsApp CallMeBot reste disponible en option)*,
 5. L'accès rapide à la modération via `#admin` (ouverture automatique de la fenêtre de connexion Admin si déconnecté).
 
@@ -16,6 +16,7 @@ Ce guide décrit la configuration complète (à réaliser une seule fois) pour a
 3. Copiez-collez l'intégralité du fichier [`supabase/migration_v2.sql`](supabase/migration_v2.sql) et cliquez sur **Run**.
    - Ce script est **non-destructif** : tous vos événements et lieux existants sont conservés.
    - Il ajoute la table des présences (`event_attendees`), la liste noire IA (`ai_ignored_events`), et les règles de sécurité (RLS) à 3 niveaux.
+   - *(Recommandé)* Exécutez ensuite [`supabase/rls_hardening_v2.sql`](supabase/rls_hardening_v2.sql) pour renforcer les politiques RLS et optimiser leurs performances.
 
 ---
 
@@ -105,8 +106,8 @@ Le workflow [`deploy-pages.yml`](.github/workflows/deploy-pages.yml) compile l'a
 1. Sur GitHub, allez dans l'onglet **Actions** → **Collecte Quotidienne IA (Web + Gmail + WhatsApp)**.
 2. Cliquez sur **Run workflow**.
 3. En ~1–2 minutes :
-   - Les événements locaux sont collectés, classés par **Gemini 3.5 Flash Lite**, dédoublonnés/fusionnés automatiquement et synchronisés dans Supabase (les durées > 7 jours sont bornées au jour de début).
-   - Vos nouveaux mails sont analysés dans l'onglet **Demandes** de l'espace **Admin**.
+   - Les événements officiels Illiwap sont publiés automatiquement après classification par **Gemini 3.5 Flash Lite**, dédoublonnage/fusion et bornage (les durées > 7 jours sont ramenées au jour de début).
+   - La presse locale (*La Commère 43*, *Le Progrès*), les agendas **Calaméo** (événements à venir filtrés anti-saturation) et vos nouveaux mails arrivent dans l'onglet **Demandes** de l'espace **Admin** pour arbitrage (tout rejet est mémorisé dans `ai_ignored_events` pour ne plus revenir).
    - Le fichier `public/calendar.ics` est régénéré et poussé automatiquement.
    - Vous recevez votre briefing complet sur **Telegram** avec un lien direct `#admin`.
 4. Désormais, le robot tourne automatiquement **chaque matin autour de 07h23–07h30** (heure de Paris, gestion été/hiver basée sur le décalage horaire pour résister aux retards éventuels de GitHub Actions).

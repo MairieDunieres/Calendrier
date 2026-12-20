@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { LogOut, Lock, Shield, Users, LogIn, Settings } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useEvents } from '../../hooks/useEvents';
@@ -14,12 +14,22 @@ export default function Header({ isAdminMode }) {
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const justLoggedInAdminRef = useRef(false);
 
   const pendingCount = events?.filter((e) => e.status === 'pending').length || 0;
 
   useEffect(() => {
+    if (isAdmin) {
+      justLoggedInAdminRef.current = false;
+      return;
+    }
     const checkAdminHash = () => {
-      if (!authLoading && !isAdmin && window.location.hash === '#admin') {
+      if (
+        !authLoading &&
+        !isAdmin &&
+        !justLoggedInAdminRef.current &&
+        window.location.hash === '#admin'
+      ) {
         setLoginTab('admin');
         setPassword('');
         setLoginError('');
@@ -32,13 +42,13 @@ export default function Header({ isAdminMode }) {
   }, [authLoading, isAdmin]);
 
   useEffect(() => {
-    if (!showLoginModal) return;
+    if (!showLoginModal || isAdmin) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') setShowLoginModal(false);
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [showLoginModal]);
+  }, [showLoginModal, isAdmin]);
 
   const openLoginModal = (defaultTab = 'council') => {
     setLoginTab(defaultTab);
@@ -57,6 +67,9 @@ export default function Header({ isAdminMode }) {
     setSubmitting(true);
     try {
       await login(password, loginTab);
+      if (loginTab === 'admin') {
+        justLoggedInAdminRef.current = true;
+      }
       setShowLoginModal(false);
       setPassword('');
       if (loginTab === 'admin') {
@@ -74,6 +87,8 @@ export default function Header({ isAdminMode }) {
   };
 
   const handleLogout = async () => {
+    justLoggedInAdminRef.current = false;
+    setShowLoginModal(false);
     await logout();
     window.location.hash = '';
     addToast('Vous êtes déconnecté.', 'info');
@@ -173,7 +188,7 @@ export default function Header({ isAdminMode }) {
         </div>
       </header>
 
-      {showLoginModal && (
+      {showLoginModal && !isAdmin && (
         <div
           className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
           role="dialog"

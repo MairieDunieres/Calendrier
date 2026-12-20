@@ -13,7 +13,7 @@ import logging
 import sys
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 PIPELINE_ROOT = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = PIPELINE_ROOT.parent
@@ -45,6 +45,17 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("UnifiedPipeline")
+
+
+def is_calameo_event_upcoming(
+    d_start: date,
+    d_end: Optional[date],
+    ref_date: date,
+    max_allowed: date,
+) -> bool:
+    """Pour les agendas Calaméo, ignore tout événement déjà terminé avant aujourd'hui."""
+    effective_end = d_end or d_start
+    return effective_end >= ref_date and d_start <= max_allowed
 
 
 def run_pipeline() -> bool:
@@ -139,8 +150,7 @@ def run_pipeline() -> bool:
                         d_end = None
                     if d_end and (d_end - d_start).days > 7:
                         d_end = None
-                    effective_end = d_end or d_start
-                    if effective_end < min_allowed or d_start > max_allowed:
+                    if not is_calameo_event_upcoming(d_start, d_end, ref_date, max_allowed):
                         continue
                     timing = {
                         "start_time": ev.start_time,
