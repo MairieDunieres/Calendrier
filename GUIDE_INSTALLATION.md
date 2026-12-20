@@ -109,4 +109,5 @@ Le workflow [`deploy-pages.yml`](.github/workflows/deploy-pages.yml) compile l'a
    - Vos nouveaux mails sont analysés dans l'onglet **Demandes** de l'espace **Admin**.
    - Le fichier `public/calendar.ics` est régénéré et poussé automatiquement.
    - Vous recevez votre briefing complet sur **Telegram** avec un lien direct `#admin`.
-4. Désormais, le robot tourne automatiquement **chaque matin à 07h30** (heure de Paris, gestion été/hiver intégrée).
+4. Désormais, le robot tourne automatiquement **chaque matin autour de 07h23–07h30** (heure de Paris, gestion été/hiver basée sur le décalage horaire pour résister aux retards éventuels de GitHub Actions).
+   - *(Optionnel)* Pour une ponctualité exacte à la minute, vous pouvez utiliser un déclencheur externe gratuit (ex. `cron-job.org`) appelant l'API GitHub `workflow_dispatch` à 07h30 heure de Paris.

@@ -2,9 +2,9 @@ name: Collecte Quotidienne IA (Web + Gmail + WhatsApp)
 
 on:
   schedule:
-    # 05:30 UTC (07:30 CEST été) et 06:30 UTC (07:30 CET hiver)
-    - cron: '30 5 * * *'
-    - cron: '30 6 * * *'
+    # 05:23 UTC (07:23 CEST été) et 06:23 UTC (07:23 CET hiver) — minute décalée hors pic :00/:30
+    - cron: '23 5 * * *'
+    - cron: '23 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,15 +18,18 @@ jobs:
   run-pipeline:
     runs-on: ubuntu-latest
     steps:
-      - name: Vérification heure exacte Europe/Paris (07h)
+      - name: Vérification créneau été/hiver Europe/Paris
         id: timecheck
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
-            PARIS_HOUR=$(TZ="Europe/Paris" date +%H)
-            echo "Heure actuelle Paris : $PARIS_HOUR"
-            if [ "$PARIS_HOUR" = "07" ]; then
+            PARIS_OFFSET=$(TZ="Europe/Paris" date +%z)
+            SCHED="${{ github.event.schedule }}"
+            echo "Décalage Paris : $PARIS_OFFSET | Cron déclenché : $SCHED"
+            if [ "$SCHED" = "23 5 * * *" ] && [ "$PARIS_OFFSET" = "+0200" ]; then
+              echo "run=true" >> "$GITHUB_OUTPUT"
+            elif [ "$SCHED" = "23 6 * * *" ] && [ "$PARIS_OFFSET" = "+0100" ]; then
               echo "run=true" >> "$GITHUB_OUTPUT"
             else
               echo "run=false" >> "$GITHUB_OUTPUT"
