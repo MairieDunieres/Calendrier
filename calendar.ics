@@ -1,0 +1,215 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Commune de Dunieres//Calendrier Unifie//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Calendrier Dunières
+X-WR-TIMEZONE:Europe/Paris
+BEGIN:VEVENT
+UID:b7a0f5e3-e355-44e5-be13-9ac31e6ad309@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261125T110000Z
+DTEND:20261125T170000Z
+SUMMARY:Repas des aînés 
+LOCATION:Gymnase
+CATEGORIES:Autre
+END:VEVENT
+BEGIN:VEVENT
+UID:645a857f-c06f-4d93-86ad-f72b0d6c096c@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261127T190000Z
+DTEND:20261127T210000Z
+SUMMARY:Commission sport - Subventions aux associations 
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:ca86827e-15fa-4a8f-9b69-d88b65c56621@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261130T190000Z
+DTEND:20261130T210000Z
+SUMMARY:Commission Enfance
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:192e53b3-4a42-4892-9343-55dbe438ecbb@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261201T170000Z
+DTEND:20261201T190000Z
+SUMMARY:Programme des fêtes et animations de décembre 2026
+DESCRIPTION:Découvrez le calendrier des festivités de décembre 2026 sur 
+ le Haut Pays du Velay\, incluant marchés de Noël\, spectacles\, feux d'a
+ rtifice et animations dans les communes du territoire.\n\nSource : https:/
+ /station.illiwap.com/fr/public/haut-pays-du-velay-communaute/evenements/ca
+ lendrier-des-fetes-de-decembre-2026
+LOCATION:Haut Pays du Velay Communauté
+CATEGORIES:Événement Culturel
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/eve
+ nements/calendrier-des-fetes-de-decembre-2026
+END:VEVENT
+BEGIN:VEVENT
+UID:c74fcba9-a180-4539-8472-5cc9594d75da@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261203T180000Z
+DTEND:20261203T200000Z
+SUMMARY:HPVC - Temps convivial
+LOCATION:Dunières
+CATEGORIES:Conseil Intercommunal
+END:VEVENT
+BEGIN:VEVENT
+UID:67445f6d-5040-4321-8e0e-16cdffe0c6b2@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261204T141500Z
+DTEND:20261204T161500Z
+SUMMARY:Dernier délai pour confirmer le Noël du personnel
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:4d62f030-8fbf-421d-8228-d9db434a409e@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261204T170000Z
+DTEND:20261204T223000Z
+SUMMARY:Embrasement de l’eglise
+DESCRIPTION:Embrasement de l’église suivit du troquet du CCAS\n\nSource 
+ : https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/actu
+ /decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
+LOCATION:Eglise
+CATEGORIES:Autre
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
+ u/decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
+END:VEVENT
+BEGIN:VEVENT
+UID:5871fae0-d239-4104-8ed1-da897792f293@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261207T160000Z
+DTEND:20261207T210000Z
+SUMMARY:Travail plan de mandat HPVC
+LOCATION:Dunières
+CATEGORIES:Conseil Intercommunal
+END:VEVENT
+BEGIN:VEVENT
+UID:6fe12c3a-57a5-4709-9430-fb34b0d86870@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261211T190000Z
+DTEND:20261211T210000Z
+SUMMARY:Commission sport
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:f78ab424-d7d4-413b-adb4-c28ab36e1998@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261214T190000Z
+DTEND:20261214T210000Z
+SUMMARY:Conseil municipal
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:b427da8f-2cc4-44e3-a8d0-f85a719679a8@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261215T173000Z
+DTEND:20261215T193000Z
+SUMMARY:Noël du personnel
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:ef75ec74-b6ff-48ad-aeba-b3e307e9745f@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261219T170000Z
+DTEND:20261219T190000Z
+SUMMARY:Ouverture de la 19ème fenêtre du calendrier de l'Avent
+DESCRIPTION:Venez assister à l'ouverture de la 19ème fenêtre du calendri
+ er de l'Avent sur la place de la Bobine. L'événement est suivi d'un troq
+ uet dans les salles annexes\, organisé par l'association Ephata.\n\nSourc
+ e : https://station.illiwap.com/fr/public/43087/actu/calendrier-de-l-avent
+ -place-de-la-bobine-2
+LOCATION:Place de la Bobine\, 43220 Dunières
+CATEGORIES:Événement Associatif
+URL:https://station.illiwap.com/fr/public/43087/actu/calendrier-de-l-avent-
+ place-de-la-bobine-2
+END:VEVENT
+BEGIN:VEVENT
+UID:e0e47887-53bf-4cec-83bd-e9a56a103ff6@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261221T190000Z
+DTEND:20261221T210000Z
+SUMMARY:Conseil Communautaire 
+DESCRIPTION:Séance du conseil communautaire de Haut Pays du Velay Communau
+ té à Saint-Bonnet-le-Froid. L'ordre du jour complet est consultable en l
+ igne.\n\nSource : https://station.illiwap.com/fr/public/haut-pays-du-velay
+ -communaute/actu/prochain-conseil-communautaire-14-3-1
+LOCATION:Saint Bonnet
+CATEGORIES:Conseil Intercommunal
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
+ u/prochain-conseil-communautaire-14-3-1
+END:VEVENT
+BEGIN:VEVENT
+UID:867d2bf0-03a4-4e9b-8427-a5ed6fdade94@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261222T190000Z
+DTEND:20261222T210000Z
+SUMMARY:Réunion commission sécurité\, social\, communication
+DESCRIPTION:Pkan de mandar
+LOCATION:Mairie
+CATEGORIES:Autre
+END:VEVENT
+BEGIN:VEVENT
+UID:e69b0c36-f603-41ae-ac89-06ead1443ad5@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20261224T170000Z
+DTEND:20261224T190000Z
+SUMMARY:Feu d'artifice
+DESCRIPTION:Tarif : 0
+LOCATION:Montfaucon en Velay
+CATEGORIES:Autre
+END:VEVENT
+BEGIN:VEVENT
+UID:d8f37c76-5186-4435-8ce3-fb38f95a3147@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Offre d'emploi : Agent d'accueil et d'entretien à la piscine inter
+ communale
+DESCRIPTION:Haut Pays du Velay Communauté recrute un agent d'accueil et d'
+ entretien à temps non complet (24h/semaine) pour la piscine intercommunal
+ e de Dunières dans le cadre d'un CDD du 1er janvier au 31 mars 2027. Les 
+ candidatures sont à adresser au service ressources humaines.\n\nSource : 
+ https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/actu/e
+ mploi-24-h-semaine-agent-d-accueil-et-d-entretien
+LOCATION:Piscine intercommunale\, Dunières
+CATEGORIES:Services & Déchets
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
+ u/emploi-24-h-semaine-agent-d-accueil-et-d-entretien
+END:VEVENT
+BEGIN:VEVENT
+UID:43348138-3198-4227-80ee-9f84c55f8289@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20270216T190000Z
+DTEND:20270216T210000Z
+SUMMARY:Conseil municipal
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:8381e6fa-e9df-4539-b73a-21c8cf964008@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20270315T170000Z
+DTEND:20270315T190000Z
+SUMMARY:Commission Finances 
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:83fa1554-ad08-4928-a765-92ec900455da@calendrier.dunieres.fr
+DTSTAMP:20261220T132443Z
+DTSTART:20270406T180000Z
+DTEND:20270406T200000Z
+SUMMARY:Conseil municipal
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+END:VCALENDAR
