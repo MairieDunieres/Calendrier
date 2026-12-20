@@ -1,14 +1,20 @@
+import json
 import sys
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 PIPELINE_ROOT = Path(__file__).resolve().parent.parent
 if str(PIPELINE_ROOT) not in sys.path:
     sys.path.insert(0, str(PIPELINE_ROOT))
 
 from src.ai.classifier import GeminiClassifier
+from src.ai.schemas import ClassifiedEvent
+from src.enrichment.calameo_resolver import CalameoResolver
 from src.scrapers.base_scraper import RawPublication
+from src.scrapers.commere43_scraper import Commere43Scraper
+from src.storage.supabase_sync import SupabaseSync
 from src.utils.ics_builder import build_ics_from_supabase_events
 
 
@@ -93,6 +99,141 @@ class TestUnifiedClassifierAndIcs(unittest.TestCase):
         self.assertIn("SUMMARY:Fête de Noël", ics)
         self.assertNotIn("Réunion Interne Secret", ics)
         self.assertNotIn("Proposition en attente", ics)
+
+    def test_calameo_resolve_download_enabled(self):
+        pinwheel_payload = json.dumps({
+            "status": "ok",
+            "content": {
+                "name": "Agenda Décembre 2026",
+                "key": "261203115448-abc",
+                "account": {"name": "Haut Pays du Velay tourisme"},
+                "document": {"pages": 3},
+                "url": {"poster": "//i.calameoassets.com/261203115448-abc/large.jpg"},
+                "features": {
+                    "download": {
+                        "enabled": True,
+                        "url": "https://www.calameo.com/download/001159770test",
+                    }
+                },
+            },
+        })
+        resolver = CalameoResolver()
+        with (
+            patch("src.enrichment.calameo_resolver.fetch_url", side_effect=[pinwheel_payload, "", ""]),
+            patch.object(resolver, "_extract_pdf_content", return_value=("[Page 1] Concert de Noël le 20 décembre 2026", None)),
+        ):
+            res = resolver.resolve("https://www.calameo.com/read/001159770test")
+
+        self.assertIsNotNone(res)
+        self.assertEqual(res["title"], "Agenda Décembre 2026")
+        self.assertEqual(res["pages_count"], 3)
+        self.assertIn("Concert de Noël", res["pdf_text"])
+        self.assertEqual(
+            res["page_image_urls"],
+            [
+                "https://i.calameoassets.com/261203115448-abc/p1.jpg",
+                "https://i.calameoassets.com/261203115448-abc/p2.jpg",
+                "https://i.calameoassets.com/261203115448-abc/p3.jpg",
+            ],
+        )
+
+    def test_calameo_resolve_download_disabled(self):
+        pinwheel_payload = json.dumps({
+            "status": "ok",
+            "content": {
+                "name": "Agenda Sans Téléchargement",
+                "key": "261203115448-xyz",
+                "account": {"name": "HPVC"},
+                "document": {"pages": 2},
+                "url": {"poster": "//i.calameoassets.com/261203115448-xyz/large.jpg"},
+                "features": {"download": {"enabled": False}},
+            },
+        })
+        resolver = CalameoResolver()
+        with patch("src.enrichment.calameo_resolver.fetch_url", side_effect=[pinwheel_payload, "", ""]):
+            res = resolver.resolve("https://www.calameo.com/read/001159770xyz")
+
+        self.assertIsNotNone(res)
+        self.assertEqual(res["pdf_text"], "")
+        self.assertIsNone(res["download_url"])
+        self.assertEqual(
+            res["page_image_urls"],
+            [
+                "https://i.calameoassets.com/261203115448-xyz/p1.jpg",
+                "https://i.calameoassets.com/261203115448-xyz/p2.jpg",
+            ],
+        )
+
+    def test_build_web_event_payload_calameo_override_pending(self):
+        pub = RawPublication(
+            id="iw1",
+            source_id="illiwap_comcom",
+            source_name="Illiwap Haut Pays du Velay Communauté",
+            title="Agenda du mois",
+            content="Voir Calaméo",
+            url="https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute",
+            enrichment={"calameo": {"bkcode": "001159770test", "original_url": "https://www.calameo.com/read/001159770test"}},
+        )
+        ev = ClassifiedEvent(
+            is_public_interest=True,
+            title="Concert de Noël",
+            summary="Concert à l'église de Dunières.",
+            category="Événement Culturel",
+            location="Église, Dunières",
+            start_date="2026-12-20",
+            start_time="17:00",
+        )
+        payload = SupabaseSync.build_web_event_payload(
+            pub=pub,
+            classified=ev,
+            start_date_iso="2026-12-20",
+            end_date_iso=None,
+            timing={"start_time": "17:00", "end_time": None, "duration_minutes": None, "all_day": False, "slots": []},
+            external_id_override="calameo_001159770test_abc123",
+            force_status="pending",
+        )
+        self.assertEqual(payload["external_id"], "calameo_001159770test_abc123")
+        self.assertEqual(payload["status"], "pending")
+
+    def test_commere43_fetch_rss_priority_and_search_403_tolerant(self):
+        rss_xml = """<?xml version="1.0" encoding="utf-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Dunières : marché de Noël</title>
+            <link>https://www.lacommere43.fr/pays-de-montfaucon/item/12345-marche.html</link>
+            <description>Un marché de Noël est organisé à Dunières.</description>
+            <pubDate>Sat, 19 Dec 2026 10:00:00 +0100</pubDate>
+          </item>
+          <item>
+            <title>Brioude : conférence</title>
+            <link>https://www.lacommere43.fr/brioude/item/99999-conf.html</link>
+            <description>Conférence hors territoire.</description>
+            <pubDate>Sat, 19 Dec 2026 11:00:00 +0100</pubDate>
+          </item>
+        </channel></rss>"""
+        scraper = Commere43Scraper(
+            source_config={
+                "id": "lacommere43",
+                "nom": "La Commère 43",
+                "feeds": ["https://www.lacommere43.fr/pays-de-montfaucon?format=feed&type=rss"],
+                "search_url": "https://www.lacommere43.fr/index.php?option=com_search&searchword=Duni%C3%A8res&ordering=newest",
+            },
+            territory_keywords=["Dunières", "Haut Pays du Velay"],
+        )
+
+        def fake_fetch(url, timeout=15, headers=None):
+            if "format=feed" in url:
+                return rss_xml
+            if "com_search" in url:
+                return None  # simule un 403
+            return None
+
+        with patch("src.scrapers.commere43_scraper.fetch_url", side_effect=fake_fetch):
+            pubs = scraper.fetch()
+
+        self.assertEqual(len(pubs), 1)
+        self.assertIn("Dunières", pubs[0].title)
+        self.assertEqual(pubs[0].id, "lacommere43_12345")
 
 
 if __name__ == "__main__":

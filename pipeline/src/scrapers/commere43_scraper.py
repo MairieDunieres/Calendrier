@@ -17,6 +17,7 @@ from src.utils.text_helpers import extract_clean_html_text, normalize_text
 logger = logging.getLogger(__name__)
 
 BASE_COMMERE_URL = "https://www.lacommere43.fr"
+COMMERE_HEADERS = {"Referer": "https://www.lacommere43.fr/"}
 
 SHARE_URL_FRAGMENTS = (
     "facebook.com/sharer",
@@ -56,16 +57,7 @@ class Commere43Scraper(BaseScraper):
         publications: List[RawPublication] = []
         seen_urls = set()
 
-        # 1. Collecte via la recherche ciblée Dunières
-        if self.search_url:
-            logger.info(f"Recherche La Commère 43 sur : {self.search_url}")
-            search_pubs = self._fetch_from_search(self.search_url)
-            for pub in search_pubs:
-                if pub.url not in seen_urls:
-                    seen_urls.add(pub.url)
-                    publications.append(pub)
-
-        # 2. Collecte via les flux RSS thématiques (filtrage par mots-clés)
+        # 1. Collecte via les flux RSS thématiques et locaux (priorité Pays de Montfaucon)
         for feed_url in self.feeds:
             try:
                 logger.info(f"Analyse du flux RSS La Commère 43 : {feed_url}")
@@ -76,6 +68,18 @@ class Commere43Scraper(BaseScraper):
                         publications.append(pub)
             except Exception as e:
                 logger.warning(f"Erreur sur le flux RSS {feed_url}: {e}")
+
+        # 2. Collecte complémentaire via la recherche ciblée Dunières (tolérante aux 403)
+        if self.search_url:
+            try:
+                logger.info(f"Recherche La Commère 43 sur : {self.search_url}")
+                search_pubs = self._fetch_from_search(self.search_url)
+                for pub in search_pubs:
+                    if pub.url not in seen_urls:
+                        seen_urls.add(pub.url)
+                        publications.append(pub)
+            except Exception as e:
+                logger.warning(f"Recherche La Commère 43 ignorée ({e})")
 
         logger.info(f"Total collecté pour La Commère 43 : {len(publications)} articles")
         return publications
@@ -113,7 +117,7 @@ class Commere43Scraper(BaseScraper):
         image_url: Optional[str] = None
         external_links: List[str] = []
 
-        html = fetch_url(url, timeout=self.timeout)
+        html = fetch_url(url, timeout=self.timeout, headers=COMMERE_HEADERS)
         if not html:
             return title, content, pub_date, image_url, external_links
 
@@ -190,7 +194,7 @@ class Commere43Scraper(BaseScraper):
 
     def _fetch_from_search(self, url: str) -> List[RawPublication]:
         results: List[RawPublication] = []
-        html = fetch_url(url, timeout=self.timeout)
+        html = fetch_url(url, timeout=self.timeout, headers=COMMERE_HEADERS)
         if not html:
             return results
 
@@ -277,7 +281,7 @@ class Commere43Scraper(BaseScraper):
 
     def _fetch_from_rss(self, feed_url: str) -> List[RawPublication]:
         results: List[RawPublication] = []
-        content = fetch_url(feed_url, timeout=self.timeout)
+        content = fetch_url(feed_url, timeout=self.timeout, headers=COMMERE_HEADERS)
         if not content:
             return results
 

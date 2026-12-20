@@ -179,3 +179,12 @@ class EmailAnalysisResult(BaseModel):
         default_factory=list,
         description="Liste des actions précises demandées à l'élu (répondre avant le..., signer, voter, envoyer un document...).",
     )
+
+
+class DocumentEventList(BaseModel):
+    """Liste d'événements datés extraits d'un agenda ou document multi-événements (Calaméo, PDF)."""
+
+    events: List[ClassifiedEvent] = Field(
+        default_factory=list,
+        description="Liste de tous les événements publics datés trouvés dans le document (max 40).",
+    )

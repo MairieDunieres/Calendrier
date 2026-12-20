@@ -7,6 +7,7 @@ Orchestrateur quotidien du Calendrier Unifié de Dunières :
 5. Envoi du briefing matinal WhatsApp (actions IA, programme, mails, tâches & rappels)
 """
 
+import hashlib
 import json
 import logging
 import sys
@@ -60,6 +61,7 @@ def run_pipeline() -> bool:
     enrichment_rules = config.get("enrichment_rules", {})
     default_timeout = int(enrichment_rules.get("request_timeout_seconds", 15))
     max_pdf_mb = int(enrichment_rules.get("max_pdf_size_mb", 10))
+    max_calameo_pdf_mb = int(enrichment_rules.get("max_calameo_pdf_size_mb", 45))
 
     horizon = config.get("horizon", {})
     past_days = int(horizon.get("past_days", 30))
@@ -102,6 +104,7 @@ def run_pipeline() -> bool:
 
     enrichment_manager = RecursiveEnrichmentManager(
         max_pdf_size_mb=max_pdf_mb,
+        max_calameo_pdf_size_mb=max_calameo_pdf_mb,
         timeout=default_timeout,
     )
     unique_pubs = enrichment_manager.deduplicate(all_raw_pubs)
@@ -113,6 +116,54 @@ def run_pipeline() -> bool:
     web_payloads: List[Dict[str, Any]] = []
 
     for pub in enriched_pubs:
+        if "calameo" in pub.enrichment:
+            cal_events = classifier.extract_calameo_events(pub, ref_date=ref_date)
+            if cal_events:
+                bkcode = pub.enrichment["calameo"].get("bkcode") or pub.id
+                for ev in cal_events:
+                    d_start = None
+                    d_end = None
+                    if ev.start_date:
+                        try:
+                            d_start = date.fromisoformat(ev.start_date)
+                        except ValueError:
+                            pass
+                    if ev.end_date:
+                        try:
+                            d_end = date.fromisoformat(ev.end_date)
+                        except ValueError:
+                            pass
+                    if not d_start:
+                        continue
+                    if d_end and d_end < d_start:
+                        d_end = None
+                    if d_end and (d_end - d_start).days > 7:
+                        d_end = None
+                    effective_end = d_end or d_start
+                    if effective_end < min_allowed or d_start > max_allowed:
+                        continue
+                    timing = {
+                        "start_time": ev.start_time,
+                        "end_time": ev.end_time,
+                        "duration_minutes": None,
+                        "all_day": ev.start_time is None,
+                        "slots": [],
+                    }
+                    ext_hash = hashlib.sha1(f"{d_start.isoformat()}|{ev.title.lower()}".encode("utf-8")).hexdigest()[:10]
+                    ext_id = f"calameo_{bkcode}_{ext_hash}"
+                    web_payloads.append(
+                        supabase_sync.build_web_event_payload(
+                            pub=pub,
+                            classified=ev,
+                            start_date_iso=d_start.isoformat(),
+                            end_date_iso=d_end.isoformat() if d_end else None,
+                            timing=timing,
+                            external_id_override=ext_id,
+                            force_status="pending",
+                        )
+                    )
+                continue
+
         classified = classifier.classify(pub, ref_date=ref_date)
         if not classified.is_public_interest:
             continue

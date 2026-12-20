@@ -46,6 +46,7 @@
       "nom": "La Commère 43",
       "type": "commere43",
       "feeds": [
+        "https://www.lacommere43.fr/pays-de-montfaucon?format=feed&type=rss",
         "https://www.lacommere43.fr/actualites?format=feed&type=rss",
         "https://www.lacommere43.fr/dans-le-43?format=feed&type=rss",
         "https://www.lacommere43.fr/loisirs/sorties-loisirs?format=feed&type=rss"
@@ -75,6 +76,7 @@
       ".jpeg"
     ],
     "max_pdf_size_mb": 10,
+    "max_calameo_pdf_size_mb": 45,
     "request_timeout_seconds": 15
   },
   "categories": [

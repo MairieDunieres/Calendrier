@@ -255,6 +255,8 @@ class SupabaseSync:
         start_date_iso: str,
         end_date_iso: Optional[str],
         timing: Dict[str, Any],
+        external_id_override: Optional[str] = None,
+        force_status: Optional[str] = None,
     ) -> Dict[str, Any]:
         all_day = bool(timing.get("all_day", True))
         s_time = timing.get("start_time")
@@ -288,7 +290,7 @@ class SupabaseSync:
             or "illiwap" in (pub.source_name or "").lower()
         )
         return {
-            "external_id": f"web_{pub.id}",
+            "external_id": external_id_override or f"web_{pub.id}",
             "title": classified.title,
             "description": classified.summary,
             "location": classified.location,
@@ -296,7 +298,7 @@ class SupabaseSync:
             "end_time": end_iso,
             "all_day": all_day,
             "category": classified.category,
-            "status": "approved" if is_official else "pending",
+            "status": force_status if force_status is not None else ("approved" if is_official else "pending"),
             "is_private": False,
             "created_by_role": "ai",
             "source_type": "web_ai",

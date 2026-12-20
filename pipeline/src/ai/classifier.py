@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
 
-from src.ai.schemas import ClassifiedEvent
+from src.ai.schemas import ClassifiedEvent, DocumentEventList
 from src.scrapers.base_scraper import RawPublication
 from src.utils.date_helpers import extract_time_range, get_current_date, parse_dates_from_string
 from src.utils.http_client import fetch_bytes
@@ -226,6 +226,122 @@ Retourne l'objet JSON correspondant au schéma attendu."""
                     time.sleep(delays[attempt])
 
         raise last_exc if last_exc else RuntimeError("Échec Gemini inconnu")
+
+    def extract_calameo_events(
+        self,
+        pub: RawPublication,
+        ref_date: Optional[date] = None,
+    ) -> List[ClassifiedEvent]:
+        """
+        Extrait tous les événements publics datés distincts d'un agenda Calaméo
+        (texte PDF, PDF binaire multimodal, ou images de pages publiques).
+        """
+        if not self.client or "calameo" not in pub.enrichment:
+            return []
+
+        from google.genai import types
+
+        ref = ref_date or get_current_date()
+        cal = pub.enrichment["calameo"]
+        bkcode = str(cal.get("bkcode") or "")
+        pdf_text = str(cal.get("pdf_text") or "")
+        pdf_bytes = cal.get("pdf_bytes")
+        page_image_urls = list(cal.get("page_image_urls") or [])
+
+        has_text = len(pdf_text.strip()) >= 120
+        if not has_text and not pdf_bytes and not page_image_urls:
+            return []
+
+        digest_src = hashlib.sha1(pdf_text[:2000].encode("utf-8")).hexdigest() if has_text else str(len(page_image_urls))
+        cache_key = hashlib.sha256(
+            "|".join(["calameo_multi_v1", str(ref.year), bkcode, str(len(pdf_text)), digest_src]).encode("utf-8")
+        ).hexdigest()
+
+        cached = self._cache.get(cache_key)
+        if isinstance(cached, dict) and cached.get("engine") == "gemini" and isinstance(cached.get("events"), list):
+            try:
+                events = [ClassifiedEvent(**item) for item in cached["events"]]
+                self.stats["cache_hits"] += 1
+                return events
+            except Exception:
+                pass
+
+        doc_title = normalize_text(str(cal.get("title") or pub.title))
+        prompt = f"""Analyse cet agenda officiel Calaméo intitulé '{doc_title}' (source : '{pub.source_name}', année de référence : {ref.year}, aujourd'hui : {ref.isoformat()}).
+
+Extrais TOUS les événements publics datés distincts figurant dans ce document (max 40).
+Pour chaque événement :
+- is_public_interest = true (ignore les publicités commerciales pures et les pages de garde sans événement)
+- start_date OBLIGATOIRE au format YYYY-MM-DD (et end_date si plusieurs jours)
+- start_time et end_time au format 24h HH:MM si indiqués, sinon null
+- location : lieu précis en précisant le nom de la commune (ex. 'Salle des fêtes, Dunières')
+- category : catégorie exacte parmi les 11 catégories unifiées
+- title : titre sobre et clair (max 120 caractères)
+- summary : résumé factuel concis en 1 à 2 phrases
+- price : tarif explicite ou 'Gratuit' si mentionné, sinon null"""
+
+        contents: Any = prompt
+        if has_text:
+            contents = f"{prompt}\n\nCONTENU TEXTUEL EXTRAIT DU PDF :\n{pdf_text[:24000]}"
+        elif pdf_bytes:
+            contents = [
+                prompt,
+                types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
+            ]
+        else:
+            parts: List[Any] = [prompt]
+            for img_url in page_image_urls[:8]:
+                img_bytes = fetch_bytes(img_url, timeout=10, max_size_bytes=3 * 1024 * 1024)
+                if img_bytes:
+                    mime = _detect_image_mime(img_bytes, img_url)
+                    if mime:
+                        parts.append(types.Part.from_bytes(data=img_bytes, mime_type=mime))
+            if len(parts) <= 1:
+                return []
+            contents = parts
+
+        last_exc: Optional[Exception] = None
+        delays = (2, 5)
+        for attempt in range(3):
+            try:
+                response = self.client.models.generate_content(
+                    model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=_build_system_prompt(ref),
+                        response_mime_type="application/json",
+                        response_schema=DocumentEventList,
+                        temperature=0.1,
+                    ),
+                )
+                data = json.loads(response.text)
+                parsed = DocumentEventList(**data)
+                cleaned_events: List[ClassifiedEvent] = []
+                for ev in parsed.events[:40]:
+                    if not ev.is_public_interest or not ev.start_date:
+                        continue
+                    ev.title = clean_event_title(smart_truncate(ev.title, 120))
+                    ev.summary = normalize_text(ev.summary)
+                    ev.location = normalize_text(ev.location) or "Haut Pays du Velay"
+                    if ev.price:
+                        ev.price = normalize_text(ev.price)
+                    cleaned_events.append(ev)
+
+                self._cache[cache_key] = {
+                    "engine": "gemini",
+                    "cached_at": ref.isoformat(),
+                    "events": [ev.model_dump() for ev in cleaned_events],
+                }
+                self.stats["gemini_ok"] += 1
+                logger.info(f"Calaméo '{doc_title}' : {len(cleaned_events)} événement(s) extrait(s) par Gemini.")
+                return cleaned_events
+            except Exception as e:
+                last_exc = e
+                if attempt < len(delays):
+                    time.sleep(delays[attempt])
+
+        logger.warning(f"Échec extraction multi-événements Calaméo '{doc_title}' : {last_exc}")
+        return []
 
     @staticmethod
     def _extract_primary_text(title_clean: str, content_clean: str, is_press: bool) -> str:

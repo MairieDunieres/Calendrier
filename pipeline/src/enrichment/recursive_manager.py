@@ -61,8 +61,8 @@ def _extract_pub_date(pub: RawPublication) -> Optional[date]:
 class RecursiveEnrichmentManager:
     """Coordonne la résolution en 2 étapes (liens externes) et la fusion des données."""
 
-    def __init__(self, max_pdf_size_mb: int = 10, timeout: int = 15):
-        self.calameo_resolver = CalameoResolver(timeout=timeout)
+    def __init__(self, max_pdf_size_mb: int = 10, max_calameo_pdf_size_mb: int = 45, timeout: int = 15):
+        self.calameo_resolver = CalameoResolver(timeout=timeout, max_pdf_size_mb=max_calameo_pdf_size_mb)
         self.pdf_resolver = PdfResolver(max_size_mb=max_pdf_size_mb, timeout=max(timeout, 20))
         self._url_cache: Dict[str, Any] = {}
 
