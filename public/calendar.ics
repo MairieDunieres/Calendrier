@@ -7,7 +7,7 @@ X-WR-CALNAME:Calendrier Dunières
 X-WR-TIMEZONE:Europe/Paris
 BEGIN:VEVENT
 UID:b7a0f5e3-e355-44e5-be13-9ac31e6ad309@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261125T110000Z
 DTEND:20261125T170000Z
 SUMMARY:Repas des aînés 
@@ -16,7 +16,7 @@ CATEGORIES:Autre
 END:VEVENT
 BEGIN:VEVENT
 UID:645a857f-c06f-4d93-86ad-f72b0d6c096c@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261127T190000Z
 DTEND:20261127T210000Z
 SUMMARY:Commission sport - Subventions aux associations 
@@ -25,7 +25,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:ca86827e-15fa-4a8f-9b69-d88b65c56621@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261130T190000Z
 DTEND:20261130T210000Z
 SUMMARY:Commission Enfance
@@ -34,7 +34,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:192e53b3-4a42-4892-9343-55dbe438ecbb@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261201T170000Z
 DTEND:20261201T190000Z
 SUMMARY:Programme des fêtes et animations de décembre 2026
@@ -50,7 +50,7 @@ URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/eve
 END:VEVENT
 BEGIN:VEVENT
 UID:c74fcba9-a180-4539-8472-5cc9594d75da@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261203T180000Z
 DTEND:20261203T200000Z
 SUMMARY:HPVC - Temps convivial
@@ -59,7 +59,7 @@ CATEGORIES:Conseil Intercommunal
 END:VEVENT
 BEGIN:VEVENT
 UID:67445f6d-5040-4321-8e0e-16cdffe0c6b2@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261204T141500Z
 DTEND:20261204T161500Z
 SUMMARY:Dernier délai pour confirmer le Noël du personnel
@@ -68,7 +68,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:4d62f030-8fbf-421d-8228-d9db434a409e@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261204T170000Z
 DTEND:20261204T223000Z
 SUMMARY:Embrasement de l’eglise
@@ -82,7 +82,7 @@ URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
 END:VEVENT
 BEGIN:VEVENT
 UID:5871fae0-d239-4104-8ed1-da897792f293@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261207T160000Z
 DTEND:20261207T210000Z
 SUMMARY:Travail plan de mandat HPVC
@@ -91,7 +91,7 @@ CATEGORIES:Conseil Intercommunal
 END:VEVENT
 BEGIN:VEVENT
 UID:6fe12c3a-57a5-4709-9430-fb34b0d86870@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261211T190000Z
 DTEND:20261211T210000Z
 SUMMARY:Commission sport
@@ -100,7 +100,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:f78ab424-d7d4-413b-adb4-c28ab36e1998@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261214T190000Z
 DTEND:20261214T210000Z
 SUMMARY:Conseil municipal
@@ -109,7 +109,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:b427da8f-2cc4-44e3-a8d0-f85a719679a8@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261215T173000Z
 DTEND:20261215T193000Z
 SUMMARY:Noël du personnel
@@ -118,7 +118,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:ef75ec74-b6ff-48ad-aeba-b3e307e9745f@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261219T170000Z
 DTEND:20261219T190000Z
 SUMMARY:Ouverture de la 19ème fenêtre du calendrier de l'Avent
@@ -133,8 +133,25 @@ URL:https://station.illiwap.com/fr/public/43087/actu/calendrier-de-l-avent-
  place-de-la-bobine-2
 END:VEVENT
 BEGIN:VEVENT
+UID:88484022-2fde-4378-8e86-fd02e84004fd@calendrier.dunieres.fr
+DTSTAMP:20261223T135954Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:Interdiction temporaire des articles pyrotechniques et de la vente 
+ de carburant
+DESCRIPTION:Un arrêté préfectoral interdit la vente\, la cession\, l'uti
+ lisation et le transport d'artifices de divertissement ainsi que la vente 
+ de carburant à emporter du 21 décembre 2026 au 2 janvier 2027 inclus sur
+  la commune.\n\nSource : https://station.illiwap.com/fr/public/43087/actu/
+ ap-interdiction-d-utilisation-articles-pyrotechniques
+LOCATION:Dunières
+CATEGORIES:Alertes & Météo
+URL:https://station.illiwap.com/fr/public/43087/actu/ap-interdiction-d-util
+ isation-articles-pyrotechniques
+END:VEVENT
+BEGIN:VEVENT
 UID:e0e47887-53bf-4cec-83bd-e9a56a103ff6@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261221T190000Z
 DTEND:20261221T210000Z
 SUMMARY:Conseil Communautaire 
@@ -149,7 +166,7 @@ URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
 END:VEVENT
 BEGIN:VEVENT
 UID:269f1dbd-6b85-4018-ad2e-cc995043d0de@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261222T133000Z
 DTEND:20261222T153000Z
 SUMMARY:Découverte d'œuvres autour de Noël à la Micro-Folie
@@ -165,7 +182,7 @@ URL:https://station.illiwap.com/fr/public/43087-la-bobine-creative/actu/14h
 END:VEVENT
 BEGIN:VEVENT
 UID:4fd978cd-53ea-4872-8138-b14b9efc8d4a@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261222T154500Z
 DTEND:20261222T161500Z
 SUMMARY:Ouverture de la 22ème fenêtre du calendrier de l'Avent
@@ -180,7 +197,7 @@ URL:https://station.illiwap.com/fr/public/43087/actu/calendrier-de-l-avant-
 END:VEVENT
 BEGIN:VEVENT
 UID:867d2bf0-03a4-4e9b-8427-a5ed6fdade94@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261222T190000Z
 DTEND:20261222T210000Z
 SUMMARY:Réunion commission sécurité\, social\, communication
@@ -189,23 +206,8 @@ LOCATION:Mairie
 CATEGORIES:Autre
 END:VEVENT
 BEGIN:VEVENT
-UID:627f3d67-0c49-4dcb-b5a3-1eb7543202b3@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
-DTSTART:20261223T133000Z
-DTEND:20261223T143000Z
-SUMMARY:Micro pause Forêt enchantée
-DESCRIPTION:Découverte de la forêt enchantée et jeu de mémo artistique 
- pour les enfants de 6 à 10 ans.\n\nTarif : Gratuit\n\nSource : https://st
- ation.illiwap.com/fr/public/haut-pays-du-velay-communaute/actu/decembre-ha
- ut-pays-du-velay-ca-se-passe-pres-de-chez-2
-LOCATION:Bobine créative\, Dunières
-CATEGORIES:Enfance & Jeunesse
-URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
- u/decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
-END:VEVENT
-BEGIN:VEVENT
 UID:e0b3f9d7-dba1-466a-b232-9004f1d3ce14@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261223T133000Z
 DTEND:20261223T153000Z
 SUMMARY:Visite commentée exposition Lumière et matière
@@ -219,8 +221,23 @@ URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
  u/decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
 END:VEVENT
 BEGIN:VEVENT
+UID:627f3d67-0c49-4dcb-b5a3-1eb7543202b3@calendrier.dunieres.fr
+DTSTAMP:20261223T135954Z
+DTSTART:20261223T133000Z
+DTEND:20261223T143000Z
+SUMMARY:Micro pause Forêt enchantée
+DESCRIPTION:Découverte de la forêt enchantée et jeu de mémo artistique 
+ pour les enfants de 6 à 10 ans.\n\nTarif : Gratuit\n\nSource : https://st
+ ation.illiwap.com/fr/public/haut-pays-du-velay-communaute/actu/decembre-ha
+ ut-pays-du-velay-ca-se-passe-pres-de-chez-2
+LOCATION:Bobine créative\, Dunières
+CATEGORIES:Enfance & Jeunesse
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
+ u/decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
+END:VEVENT
+BEGIN:VEVENT
 UID:9b6e8e64-3bb2-4770-83ba-cd2d3fba9d85@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20261224T090000Z
 DTEND:20261224T100000Z
 SUMMARY:Atelier créatif Henri Matisse
@@ -235,7 +252,7 @@ URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
 END:VEVENT
 BEGIN:VEVENT
 UID:a7bdb45a-5f03-4520-bcea-1a1356945965@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART;VALUE=DATE:20261225
 DTEND;VALUE=DATE:20261226
 SUMMARY:Fermeture exceptionnelle de la mairie pendant les fêtes de fin d'a
@@ -249,8 +266,39 @@ CATEGORIES:Rendez-vous
 URL:https://station.illiwap.com/fr/public/43087/actu/mairie-fermee-214
 END:VEVENT
 BEGIN:VEVENT
+UID:71449dbc-b2bc-48f1-896d-1e57a2015e24@calendrier.dunieres.fr
+DTSTAMP:20261223T135954Z
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20270102
+SUMMARY:Annulation du marché hebdomadaire des fêtes de fin d'année
+DESCRIPTION:En raison des fêtes de fin d'année\, il n'y aura pas de march
+ é hebdomadaire les vendredis 25 décembre 2026 et 1er janvier 2027.\n\nSo
+ urce : https://station.illiwap.com/fr/public/43087/actu/marche-hebdomadair
+ e-du-vendredi-21
+LOCATION:Dunières
+CATEGORIES:Services & Déchets
+URL:https://station.illiwap.com/fr/public/43087/actu/marche-hebdomadaire-du
+ -vendredi-21
+END:VEVENT
+BEGIN:VEVENT
+UID:4cf9d288-a4a9-444a-8393-0213611d0a5a@calendrier.dunieres.fr
+DTSTAMP:20261223T135954Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20270101
+SUMMARY:Fermeture exceptionnelle de l'Agence Postale Communale et de la Mai
+ son France Services
+DESCRIPTION:L'Agence Postale Communale et la Maison France Services de Duni
+ ères seront exceptionnellement fermées du 28 décembre au 31 décembre i
+ nclus pour les fêtes de fin d'année.\n\nSource : https://station.illiwap
+ .com/fr/public/43087/actu/fermeture-mfs-apc-5-2-1
+LOCATION:France Services / Agence Postale Communale\, Dunières
+CATEGORIES:Services & Déchets
+URL:https://station.illiwap.com/fr/public/43087/actu/fermeture-mfs-apc-5-2-
+ 1
+END:VEVENT
+BEGIN:VEVENT
 UID:d8f37c76-5186-4435-8ce3-fb38f95a3147@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Offre d'emploi : Agent d'accueil et d'entretien à la piscine inter
@@ -268,7 +316,7 @@ URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
 END:VEVENT
 BEGIN:VEVENT
 UID:ec7680d9-6c36-480e-8e2e-0e76698d5d74@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20270101T053000Z
 DTEND:20270101T112000Z
 SUMMARY:Haut Pays du Velay - Recrutement de deux agents
@@ -283,8 +331,19 @@ URL:https://station.illiwap.com/fr/public/43087/actu/haut-pays-du-velay-2-p
  ostes-a-pourvoir-2
 END:VEVENT
 BEGIN:VEVENT
+UID:79a8a46f-4681-4256-9033-89218528c00a@calendrier.dunieres.fr
+DTSTAMP:20261223T135954Z
+DTSTART:20270122T170000Z
+DTEND:20270122T183000Z
+SUMMARY:Cérémonie des vœux de la municipalité
+DESCRIPTION:Cérémonie des vœux de la municipalité\, présence des jeune
+ s élus vivement souhaitée.
+LOCATION:Cinéma de Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
 UID:43348138-3198-4227-80ee-9f84c55f8289@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20270216T190000Z
 DTEND:20270216T210000Z
 SUMMARY:Conseil municipal
@@ -293,7 +352,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:8381e6fa-e9df-4539-b73a-21c8cf964008@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20270315T170000Z
 DTEND:20270315T190000Z
 SUMMARY:Commission Finances 
@@ -302,7 +361,7 @@ CATEGORIES:Conseil Communal
 END:VEVENT
 BEGIN:VEVENT
 UID:83fa1554-ad08-4928-a765-92ec900455da@calendrier.dunieres.fr
-DTSTAMP:20261222T141732Z
+DTSTAMP:20261223T135954Z
 DTSTART:20270406T180000Z
 DTEND:20270406T200000Z
 SUMMARY:Conseil municipal
