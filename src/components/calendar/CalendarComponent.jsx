@@ -7,7 +7,10 @@ import {
   endOfMonth,
   eachDayOfInterval,
   isSameMonth,
+  isSameDay,
   isToday,
+  isBefore,
+  isAfter,
   parseISO,
   startOfWeek,
   endOfWeek,
@@ -22,6 +25,9 @@ import { fr } from 'date-fns/locale';
 import {
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  CalendarRange,
   Clock,
   MapPin,
   Search,
@@ -46,6 +52,50 @@ import { useToast } from '../../contexts/ToastContext';
 
 const getDateKey = (date) => format(date, 'yyyy-MM-dd');
 
+const getEventDaySpan = (event) => {
+  const start = new Date(event.start_time);
+  const rawEnd = new Date(event.end_time);
+  const end = rawEnd >= start ? rawEnd : start;
+  let adjustedEnd = end;
+  if (
+    !event.all_day &&
+    end > start &&
+    end.getHours() === 0 &&
+    end.getMinutes() === 0 &&
+    end.getSeconds() === 0
+  ) {
+    adjustedEnd = new Date(end.getTime() - 1000);
+  }
+  const startDay = startOfDay(start);
+  const endDay = startOfDay(adjustedEnd >= start ? adjustedEnd : start);
+  const spanDays = differenceInCalendarDays(endDay, startDay);
+  return {
+    start,
+    end,
+    startDay,
+    endDay,
+    spanDays,
+    isMultiDay: spanDays >= 1,
+  };
+};
+
+const formatDateRange = (startDay, endDay) => {
+  if (isSameDay(startDay, endDay)) {
+    return format(startDay, 'd MMM', { locale: fr });
+  }
+  if (isSameMonth(startDay, endDay)) {
+    return `${format(startDay, 'd', { locale: fr })}–${format(endDay, 'd MMM', { locale: fr })}`;
+  }
+  return `${format(startDay, 'd MMM', { locale: fr })} → ${format(endDay, 'd MMM', { locale: fr })}`;
+};
+
+const compareDayEvents = (a, b) => {
+  const priority = (e) => (e._isMultiDay ? 2 : e.all_day ? 1 : 0);
+  const diff = priority(a) - priority(b);
+  if (diff !== 0) return diff;
+  return a._start - b._start;
+};
+
 export default function CalendarComponent({
   events,
   isAdmin = false,
@@ -62,6 +112,9 @@ export default function CalendarComponent({
   const [showTerritory, setShowTerritory] = useState(false);
   const [showFiltersMobile, setShowFiltersMobile] = useState(false);
   const [showSubscribeModal, setShowSubscribeModal] = useState(false);
+  const [showMultiDayBanner, setShowMultiDayBanner] = useState(true);
+  const [showAllMultiDay, setShowAllMultiDay] = useState(false);
+  const [selectedMobileDate, setSelectedMobileDate] = useState(null);
 
   const territoryCount = useMemo(
     () => events.filter((evt) => isTerritoryEvent(evt)).length,
@@ -99,43 +152,57 @@ export default function CalendarComponent({
     });
   }, [events, showTerritory, isMember, visibilityFilter, selectedCategories, searchQuery]);
 
-  // Groupement des événements par date O(N)
-  const eventsByDate = useMemo(() => {
-    const map = {};
+  // Groupement des événements par date O(N) + séparation ponctuels / multi-jours
+  const { eventsByDate, singleDayEventsByDate, multiDayEvents } = useMemo(() => {
+    const allMap = {};
+    const singleMap = {};
+    const multiList = [];
+
     filteredEvents.forEach((event) => {
-      const start = new Date(event.start_time);
-      const end = new Date(event.end_time);
-      const startDay = startOfDay(start);
-      const endDay = startOfDay(end >= start ? end : start);
+      const span = getEventDaySpan(event);
+      const enriched = {
+        ...event,
+        _start: span.start,
+        _end: span.end,
+        _startDay: span.startDay,
+        _endDay: span.endDay,
+        _spanDays: span.spanDays,
+        _isMultiDay: span.isMultiDay,
+      };
+
+      if (span.isMultiDay) {
+        multiList.push(enriched);
+      }
+
       const days =
-        differenceInCalendarDays(endDay, startDay) > 7
-          ? [startDay]
+        span.spanDays > 7
+          ? [span.startDay]
           : eachDayOfInterval({
-              start: startDay,
-              end: endDay,
+              start: span.startDay,
+              end: span.endDay,
             });
 
       days.forEach((day) => {
         const key = getDateKey(day);
-        if (!map[key]) map[key] = [];
-        map[key].push({
-          ...event,
-          _start: start,
-          _end: end,
-        });
-      });
-    });
+        if (!allMap[key]) allMap[key] = [];
+        allMap[key].push(enriched);
 
-    Object.values(map).forEach((dayEvents) => {
-      dayEvents.sort((a, b) => {
-        if (Boolean(a.all_day) !== Boolean(b.all_day)) {
-          return a.all_day ? -1 : 1;
+        if (!span.isMultiDay) {
+          if (!singleMap[key]) singleMap[key] = [];
+          singleMap[key].push(enriched);
         }
-        return a._start - b._start;
       });
     });
 
-    return map;
+    Object.values(allMap).forEach((dayEvents) => dayEvents.sort(compareDayEvents));
+    Object.values(singleMap).forEach((dayEvents) => dayEvents.sort(compareDayEvents));
+    multiList.sort((a, b) => a._startDay - b._startDay || a._start - b._start);
+
+    return {
+      eventsByDate: allMap,
+      singleDayEventsByDate: singleMap,
+      multiDayEvents: multiList,
+    };
   }, [filteredEvents]);
 
   const getEventsForDay = useCallback(
@@ -203,12 +270,14 @@ export default function CalendarComponent({
           : 'EEEE d MMMM yyyy';
 
     const next = () => {
+      setSelectedMobileDate(null);
       if (view === 'month') setCurrentDate(addMonths(currentDate, 1));
       if (view === 'week') setCurrentDate(addWeeks(currentDate, 1));
       if (view === 'day' || view === 'agenda') setCurrentDate(addDays(currentDate, 1));
     };
 
     const prev = () => {
+      setSelectedMobileDate(null);
       if (view === 'month') setCurrentDate(subMonths(currentDate, 1));
       if (view === 'week') setCurrentDate(subWeeks(currentDate, 1));
       if (view === 'day' || view === 'agenda') setCurrentDate(subDays(currentDate, 1));
@@ -239,7 +308,10 @@ export default function CalendarComponent({
               </button>
             </div>
             <button
-              onClick={() => setCurrentDate(new Date())}
+              onClick={() => {
+                setSelectedMobileDate(null);
+                setCurrentDate(new Date());
+              }}
               className="px-2.5 py-1 text-xs sm:text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-md transition-colors whitespace-nowrap flex-shrink-0"
             >
               Aujourd&apos;hui
@@ -448,82 +520,526 @@ export default function CalendarComponent({
     );
   };
 
+  const renderMultiDayBanner = (periodStart, periodEnd) => {
+    const todayStart = startOfDay(new Date());
+    const relevant = multiDayEvents.filter(
+      (evt) => !isBefore(evt._endDay, periodStart) && !isAfter(evt._startDay, periodEnd)
+    );
+    if (relevant.length === 0) return null;
+
+    const activeOrUpcoming = relevant.filter((evt) => !isBefore(evt._endDay, todayStart));
+    const past = relevant.filter((evt) => isBefore(evt._endDay, todayStart));
+    const ordered = [...activeOrUpcoming, ...past];
+    const visible = showAllMultiDay
+      ? ordered
+      : (activeOrUpcoming.length > 0 ? activeOrUpcoming : past).slice(0, 3);
+    const hiddenCount = ordered.length - visible.length;
+
+    return (
+      <div className="bg-slate-50/90 border-b border-slate-200 px-3 py-2">
+        <button
+          type="button"
+          onClick={() => setShowMultiDayBanner((prev) => !prev)}
+          className="w-full flex items-center justify-between gap-2 text-left"
+          aria-expanded={showMultiDayBanner}
+        >
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+            <CalendarRange size={14} className="text-blue-600 flex-shrink-0" aria-hidden="true" />
+            <span>
+              {activeOrUpcoming.length > 0
+                ? 'En cours & sur plusieurs jours'
+                : 'Sur plusieurs jours'}
+            </span>
+            <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700">
+              {ordered.length}
+            </span>
+          </span>
+          {showMultiDayBanner ? (
+            <ChevronUp size={15} className="text-slate-500 flex-shrink-0" aria-hidden="true" />
+          ) : (
+            <ChevronDown size={15} className="text-slate-500 flex-shrink-0" aria-hidden="true" />
+          )}
+        </button>
+
+        {showMultiDayBanner && (
+          <div className="flex flex-wrap items-center gap-1.5 mt-2">
+            {visible.map((event) => {
+              const isPast = isBefore(event._endDay, todayStart);
+              return (
+                <button
+                  key={event.id}
+                  type="button"
+                  onClick={() => onEventClick && onEventClick(event)}
+                  className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-left text-xs bg-white hover:bg-slate-100 border-slate-200 transition-colors max-w-full ${
+                    isPast ? 'opacity-60 hover:opacity-100' : 'shadow-xs'
+                  } ${event.status === 'pending' ? 'border-dashed' : ''}`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full flex-shrink-0 ${getCategoryDot(event.category)}`}
+                    aria-hidden="true"
+                  />
+                  <span className="font-semibold text-slate-500 whitespace-nowrap flex-shrink-0 text-[11px]">
+                    {formatDateRange(event._startDay, event._endDay)}
+                  </span>
+                  <span className="text-slate-800 font-medium leading-snug">
+                    {event.title}
+                  </span>
+                  {event.is_private && (
+                    <Lock size={11} className="text-orange-600 flex-shrink-0" title="Réunion interne" />
+                  )}
+                </button>
+              );
+            })}
+
+            {hiddenCount > 0 && !showAllMultiDay && (
+              <button
+                type="button"
+                onClick={() => setShowAllMultiDay(true)}
+                className="px-2 py-1 rounded-lg text-[11px] font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors"
+              >
+                +{hiddenCount} autre{hiddenCount > 1 ? 's' : ''}
+              </button>
+            )}
+            {showAllMultiDay && ordered.length > 3 && (
+              <button
+                type="button"
+                onClick={() => setShowAllMultiDay(false)}
+                className="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 bg-slate-200/70 hover:bg-slate-200 transition-colors"
+              >
+                Réduire
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderMobileEventCard = (event, isPastDay = false) => {
+    const rsvpCount = publicCountsMap[event.id] || 0;
+    const isAi = event.source_type === 'web_ai' || event.source_type === 'gmail_ai';
+    const isMulti = Boolean(event._isMultiDay);
+    return (
+      <div
+        key={event.id}
+        onClick={() => onEventClick && onEventClick(event)}
+        role="button"
+        className={`p-3 rounded-xl border border-slate-200 cursor-pointer hover:shadow-sm transition-shadow bg-white relative overflow-hidden ${
+          isPastDay ? 'opacity-70' : ''
+        } ${event.status === 'pending' ? 'border-dashed' : ''}`}
+      >
+        <div
+          className={`absolute left-0 top-0 bottom-0 w-1.5 ${getCategoryDot(event.category)}`}
+          aria-hidden="true"
+        />
+        <div className="pl-2 space-y-1.5">
+          <div className="flex items-start justify-between gap-2">
+            <h4 className="font-bold text-sm text-slate-900 leading-snug">
+              {event.title}
+            </h4>
+            <span className="inline-flex items-center gap-1 flex-shrink-0 pt-0.5">
+              {event.is_private && (
+                <Lock size={13} className="text-orange-600" title="Réunion interne" />
+              )}
+              {isAdmin && isAi && (
+                <Sparkles size={13} className="text-blue-600" title="Import automatique IA" />
+              )}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+            <div className="flex items-center gap-1">
+              <Clock size={12} className="text-slate-400 flex-shrink-0" aria-hidden="true" />
+              <span>
+                {isMulti && event._startDay && event._endDay
+                  ? `${formatDateRange(event._startDay, event._endDay)}${
+                      event.all_day ? '' : ` · ${format(event._start, 'HH:mm')} - ${format(event._end, 'HH:mm')}`
+                    }`
+                  : event.all_day
+                    ? 'Toute la journée'
+                    : `${format(new Date(event.start_time), 'HH:mm')} - ${format(
+                        new Date(event.end_time),
+                        'HH:mm'
+                      )}`}
+              </span>
+            </div>
+            {event.location && (
+              <div className="flex items-center gap-1 min-w-0">
+                <MapPin size={12} className="text-slate-400 flex-shrink-0" aria-hidden="true" />
+                <span>{event.location}</span>
+              </div>
+            )}
+            {rsvpCount > 0 && (
+              <div className="flex items-center gap-1 text-blue-600 font-medium">
+                <Users size={12} aria-hidden="true" />
+                <span>
+                  {rsvpCount} participant{rsvpCount > 1 ? 's' : ''}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span
+              className={`inline-block px-2 py-0.5 text-[11px] rounded font-medium ${getCategoryStyle(
+                event.category
+              )}`}
+            >
+              {event.category}
+            </span>
+            {event.price && (
+              <span className="inline-block px-2 py-0.5 text-[11px] rounded font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                {event.price}
+              </span>
+            )}
+            {isAdmin && event.status === 'pending' && (
+              <span className="px-2 py-0.5 text-[11px] bg-yellow-100 text-yellow-800 rounded-full font-medium">
+                En attente
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const renderMonth = () => {
+    const todayStart = startOfDay(new Date());
     const monthStart = startOfMonth(currentDate);
     const monthEnd = endOfMonth(monthStart);
     const startDate = startOfWeek(monthStart, { weekStartsOn: 1 });
     const endDate = endOfWeek(monthEnd, { weekStartsOn: 1 });
     const days = eachDayOfInterval({ start: startDate, end: endDate });
 
+    const weeks = [];
+    for (let i = 0; i < days.length; i += 7) {
+      weeks.push(days.slice(i, i + 7));
+    }
+
+    // Données pour la liste mobile par défaut ("Aujourd'hui & prochains jours" ou mois affiché)
+    const isViewingCurrentMonth = isSameMonth(currentDate, todayStart);
+    const mobileListStart = isViewingCurrentMonth ? todayStart : monthStart;
+    const mobileListEnd = isViewingCurrentMonth ? addDays(todayStart, 30) : monthEnd;
+
+    const mobileUpcomingGrouped = {};
+    if (!selectedMobileDate) {
+      filteredEvents.forEach((event) => {
+        const span = getEventDaySpan(event);
+        if (span.isMultiDay) return;
+        if (isBefore(span.startDay, mobileListStart) || isAfter(span.startDay, mobileListEnd)) {
+          return;
+        }
+        const key = getDateKey(span.startDay);
+        if (!mobileUpcomingGrouped[key]) mobileUpcomingGrouped[key] = [];
+        mobileUpcomingGrouped[key].push({
+          ...event,
+          _start: span.start,
+          _end: span.end,
+          _startDay: span.startDay,
+          _endDay: span.endDay,
+          _isMultiDay: false,
+        });
+      });
+      Object.values(mobileUpcomingGrouped).forEach((list) => list.sort(compareDayEvents));
+    }
+    const mobileUpcomingDates = Object.keys(mobileUpcomingGrouped).sort();
+    const selectedDayEvents = selectedMobileDate
+      ? eventsByDate[getDateKey(selectedMobileDate)] || []
+      : [];
+
     return (
       <div className="flex-grow flex flex-col min-h-0">
-        <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
-          {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((day) => (
-            <div
-              key={day}
-              className="py-2 text-center text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider"
-            >
-              {day}
-            </div>
-          ))}
-        </div>
-        <div
-          className={`flex-grow grid grid-cols-7 ${
-            days.length > 35 ? 'grid-rows-6' : 'grid-rows-5'
-          }`}
-        >
-          {days.map((day) => {
-            const dayEvents = getEventsForDay(day);
-            const isCurrMonth = isSameMonth(day, monthStart);
-            const isToDay = isToday(day);
+        {renderMultiDayBanner(monthStart, monthEnd)}
 
-            return (
+        {/* Vue Desktop : grille Mois dynamique (semaines passées compressées, présent/futur agrandis) */}
+        <div className="hidden sm:flex flex-grow flex-col min-h-0">
+          <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
+            {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((day) => (
               <div
-                key={day.toString()}
-                className={`min-h-[60px] sm:min-h-[92px] border-b border-r border-slate-200 p-0.5 sm:p-1.5 cursor-pointer transition-colors flex flex-col ${
-                  !isCurrMonth ? 'bg-slate-50/70 text-slate-400' : 'bg-white'
-                } hover:bg-slate-50`}
-                onClick={() => {
-                  setCurrentDate(day);
-                  setView('day');
-                }}
-                role="button"
-                aria-label={`${format(day, 'd MMMM yyyy', { locale: fr })}, ${dayEvents.length} événement${dayEvents.length !== 1 ? 's' : ''}`}
+                key={day}
+                className="py-2 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider"
               >
-                <div className="flex justify-end mb-0.5 sm:mb-1">
-                  <span
-                    className={`w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[10px] sm:text-xs rounded-full ${
-                      isToDay ? 'bg-blue-600 text-white font-bold' : 'font-medium'
-                    }`}
-                  >
-                    {format(day, 'd')}
-                  </span>
-                </div>
-                <div className="space-y-0.5 sm:space-y-1 overflow-y-auto max-h-[48px] sm:max-h-[82px] no-scrollbar">
-                  {dayEvents.slice(0, 3).map((event) => (
-                    <div
-                      key={event.id}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onEventClick && onEventClick(event);
-                      }}
-                      className={`text-[9px] sm:text-[11px] px-1 sm:px-1.5 py-0.5 rounded font-medium flex items-center justify-between gap-1 ${getCategoryStyle(
-                        event.category
-                      )} ${event.status === 'pending' ? 'opacity-65 border-dashed border' : ''}`}
-                    >
-                      <span className="truncate">{event.title}</span>
-                      {renderEventBadges(event, true)}
-                    </div>
-                  ))}
-                  {dayEvents.length > 3 && (
-                    <div className="text-[9px] sm:text-[11px] text-slate-500 font-semibold text-center">
-                      +{dayEvents.length - 3} autre{dayEvents.length - 3 > 1 ? 's' : ''}
-                    </div>
-                  )}
-                </div>
+                {day}
               </div>
-            );
-          })}
+            ))}
+          </div>
+          <div className="flex-grow flex flex-col">
+            {weeks.map((week, weekIdx) => {
+              const isPastWeek = week.every((d) => isBefore(d, todayStart));
+              return (
+                <div
+                  key={weekIdx}
+                  className={`grid grid-cols-7 ${isPastWeek ? 'flex-none' : 'flex-1'}`}
+                >
+                  {week.map((day) => {
+                    const dayEvents = singleDayEventsByDate[getDateKey(day)] || [];
+                    const isCurrMonth = isSameMonth(day, monthStart);
+                    const isToDay = isToday(day);
+                    const isPastDay = isBefore(day, todayStart);
+
+                    const cellClasses = isPastWeek
+                      ? 'min-h-[48px] bg-slate-50/80 text-slate-400 p-1'
+                      : isToDay
+                        ? 'min-h-[120px] bg-blue-50/50 ring-1 ring-inset ring-blue-300 p-1.5'
+                        : isPastDay
+                          ? 'min-h-[110px] bg-slate-50/50 text-slate-400 p-1.5'
+                          : `min-h-[120px] ${
+                              !isCurrMonth ? 'bg-slate-50/70 text-slate-400' : 'bg-white'
+                            } p-1.5`;
+
+                    const maxVisible = isPastWeek ? 2 : isPastDay ? 3 : 4;
+
+                    return (
+                      <div
+                        key={day.toString()}
+                        className={`border-b border-r border-slate-200 cursor-pointer transition-colors flex flex-col ${cellClasses} hover:bg-slate-50`}
+                        onClick={() => {
+                          setCurrentDate(day);
+                          setView('day');
+                        }}
+                        role="button"
+                        aria-label={`${format(day, 'd MMMM yyyy', { locale: fr })}, ${dayEvents.length} événement${dayEvents.length !== 1 ? 's' : ''}`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          {isToDay ? (
+                            <span className="text-[10px] font-bold uppercase tracking-wide text-blue-600">
+                              Aujourd&apos;hui
+                            </span>
+                          ) : (
+                            <span />
+                          )}
+                          <span
+                            className={`w-6 h-6 flex items-center justify-center text-xs rounded-full ${
+                              isToDay
+                                ? 'bg-blue-600 text-white font-bold'
+                                : isPastWeek || isPastDay
+                                  ? 'font-medium text-slate-400'
+                                  : 'font-medium'
+                            }`}
+                          >
+                            {format(day, 'd')}
+                          </span>
+                        </div>
+                        <div className="space-y-1">
+                          {dayEvents.slice(0, maxVisible).map((event) => {
+                            if (isPastWeek) {
+                              return (
+                                <div
+                                  key={event.id}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onEventClick && onEventClick(event);
+                                  }}
+                                  className={`text-[10px] px-1 py-0.5 rounded font-medium flex items-center justify-between gap-1 opacity-60 hover:opacity-100 transition-opacity ${getCategoryStyle(
+                                    event.category
+                                  )} ${event.status === 'pending' ? 'border-dashed border' : ''}`}
+                                >
+                                  <span className="truncate">{event.title}</span>
+                                  {renderEventBadges(event, true)}
+                                </div>
+                              );
+                            }
+
+                            if (isPastDay) {
+                              return (
+                                <div
+                                  key={event.id}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onEventClick && onEventClick(event);
+                                  }}
+                                  className={`text-[10px] px-1.5 py-0.5 rounded font-medium flex items-center justify-between gap-1 opacity-70 hover:opacity-100 transition-opacity ${getCategoryStyle(
+                                    event.category
+                                  )} ${event.status === 'pending' ? 'border-dashed border' : ''}`}
+                                >
+                                  <span className="truncate">{event.title}</span>
+                                  {renderEventBadges(event, true)}
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <div
+                                key={event.id}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onEventClick && onEventClick(event);
+                                }}
+                                className={`text-[11px] px-1.5 py-1 rounded font-medium flex items-start justify-between gap-1 leading-snug ${getCategoryStyle(
+                                  event.category
+                                )} ${event.status === 'pending' ? 'opacity-65 border-dashed border' : ''}`}
+                              >
+                                <span className="line-clamp-2">
+                                  {!event.all_day && (
+                                    <span className="font-bold opacity-90 mr-1">
+                                      {format(event._start, 'HH:mm')}
+                                    </span>
+                                  )}
+                                  {event.title}
+                                </span>
+                                {renderEventBadges(event, true)}
+                              </div>
+                            );
+                          })}
+                          {dayEvents.length > maxVisible && (
+                            <div className="text-[10px] text-slate-500 font-semibold text-center">
+                              +{dayEvents.length - maxVisible}
+                              {!isPastWeek && (
+                                <> autre{dayEvents.length - maxVisible > 1 ? 's' : ''}</>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Vue Mobile hybride : Mini-calendrier compact + Liste complète sans troncature */}
+        <div className="flex sm:hidden flex-grow flex-col min-h-0">
+          <div className="px-2 py-2 border-b border-slate-200 bg-white flex-shrink-0">
+            <div className="grid grid-cols-7 mb-1">
+              {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((lbl, idx) => (
+                <div
+                  key={`${lbl}-${idx}`}
+                  className="text-center text-[10px] font-semibold text-slate-400 uppercase"
+                >
+                  {lbl}
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7 gap-y-0.5">
+              {days.map((day) => {
+                const dayEvents = singleDayEventsByDate[getDateKey(day)] || [];
+                const isCurrMonth = isSameMonth(day, monthStart);
+                const isToDay = isToday(day);
+                const isPastDay = isBefore(day, todayStart);
+                const isSelected = selectedMobileDate && isSameDay(day, selectedMobileDate);
+
+                return (
+                  <button
+                    key={day.toString()}
+                    type="button"
+                    onClick={() =>
+                      setSelectedMobileDate((prev) =>
+                        prev && isSameDay(prev, day) ? null : day
+                      )
+                    }
+                    className={`py-1.5 flex flex-col items-center justify-center rounded-lg transition-colors ${
+                      isSelected
+                        ? 'ring-2 ring-blue-500 bg-blue-50 text-blue-800 font-bold'
+                        : isToDay
+                          ? 'bg-blue-600 text-white font-bold'
+                          : !isCurrMonth
+                            ? 'text-slate-300'
+                            : isPastDay
+                              ? 'text-slate-400'
+                              : 'text-slate-800 font-medium'
+                    }`}
+                    aria-label={`${format(day, 'd MMMM yyyy', { locale: fr })}, ${dayEvents.length} événement${dayEvents.length !== 1 ? 's' : ''}`}
+                    aria-pressed={Boolean(isSelected)}
+                  >
+                    <span className="text-xs leading-none">{format(day, 'd')}</span>
+                    <div className="flex items-center justify-center gap-0.5 mt-1 h-1.5">
+                      {dayEvents.slice(0, 3).map((evt) => (
+                        <span
+                          key={evt.id}
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isToDay && !isSelected
+                              ? 'bg-white/90'
+                              : `${getCategoryDot(evt.category)} ${isPastDay ? 'opacity-40' : ''}`
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex-grow overflow-y-auto p-3 space-y-4 bg-slate-50/50">
+            {selectedMobileDate ? (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-slate-800 capitalize">
+                    {format(selectedMobileDate, 'EEEE d MMMM', { locale: fr })}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMobileDate(null)}
+                    className="text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 px-2.5 py-1 rounded-full"
+                  >
+                    Voir à venir
+                  </button>
+                </div>
+                {selectedDayEvents.length === 0 ? (
+                  <div className="text-center text-sm text-slate-500 py-8 bg-white rounded-xl border border-slate-200">
+                    Aucun événement ce jour-là.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {selectedDayEvents.map((event) =>
+                      renderMobileEventCard(event, isBefore(selectedMobileDate, todayStart))
+                    )}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <h3 className="text-sm font-bold text-slate-800">
+                  {isViewingCurrentMonth
+                    ? "Aujourd'hui & prochains jours"
+                    : `Événements de ${format(currentDate, 'MMMM yyyy', { locale: fr })}`}
+                </h3>
+                {mobileUpcomingDates.length === 0 ? (
+                  <div className="text-center text-sm text-slate-500 py-8 bg-white rounded-xl border border-slate-200">
+                    Aucun événement ponctuel sur cette période.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {mobileUpcomingDates.map((dateStr) => {
+                      const date = parseISO(dateStr);
+                      const dayEvents = mobileUpcomingGrouped[dateStr];
+                      const isToDay = isToday(date);
+                      return (
+                        <div
+                          key={dateStr}
+                          className={`space-y-2 ${
+                            isToDay
+                              ? 'p-2.5 rounded-xl bg-blue-50/70 border border-blue-200'
+                              : ''
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`text-xs font-bold capitalize ${
+                                isToDay ? 'text-blue-700' : 'text-slate-700'
+                              }`}
+                            >
+                              {format(date, 'EEEE d MMMM', { locale: fr })}
+                            </span>
+                            {isToDay && (
+                              <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-blue-600 text-white">
+                                Aujourd&apos;hui
+                              </span>
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            {dayEvents.map((event) => renderMobileEventCard(event, false))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -569,6 +1085,7 @@ export default function CalendarComponent({
                 <div className="flex-grow space-y-3 border-l-2 border-slate-100 pl-4">
                   {dayEvents.map((event) => {
                     const rsvpCount = publicCountsMap[event.id] || 0;
+                    const span = getEventDaySpan(event);
                     return (
                       <div
                         key={event.id}
@@ -603,12 +1120,18 @@ export default function CalendarComponent({
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-600">
                             <div className="flex items-center gap-1">
                               <Clock size={14} className="text-slate-400" aria-hidden="true" />
-                              {event.all_day
+                              {span.isMultiDay && (
+                                <span className="font-medium text-slate-700">
+                                  Du {format(span.startDay, 'd MMM', { locale: fr })} au{' '}
+                                  {format(span.endDay, 'd MMM', { locale: fr })}
+                                  {!event.all_day ? ' · ' : ''}
+                                </span>
+                              )}
+                              {!span.isMultiDay && event.all_day
                                 ? 'Toute la journée'
-                                : `${format(new Date(event.start_time), 'HH:mm')} - ${format(
-                                    new Date(event.end_time),
-                                    'HH:mm'
-                                  )}`}
+                                : !event.all_day
+                                  ? `${format(span.start, 'HH:mm')} - ${format(span.end, 'HH:mm')}`
+                                  : null}
                             </div>
                             {event.location && (
                               <div className="flex items-center gap-1">
