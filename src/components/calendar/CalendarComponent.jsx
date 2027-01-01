@@ -157,9 +157,10 @@ export default function CalendarComponent({
   }, [events, showTerritory, isMember, visibilityFilter, selectedCategories, searchQuery]);
 
   // Groupement des événements par date O(N) + séparation ponctuels / multi-jours
-  const { eventsByDate, singleDayEventsByDate, multiDayEvents } = useMemo(() => {
+  const { eventsByDate, singleDayEventsByDate, multiDayEventsByDate, multiDayEvents } = useMemo(() => {
     const allMap = {};
     const singleMap = {};
+    const multiMap = {};
     const multiList = [];
 
     filteredEvents.forEach((event) => {
@@ -191,7 +192,10 @@ export default function CalendarComponent({
         if (!allMap[key]) allMap[key] = [];
         allMap[key].push(enriched);
 
-        if (!span.isMultiDay) {
+        if (span.isMultiDay) {
+          if (!multiMap[key]) multiMap[key] = [];
+          multiMap[key].push(enriched);
+        } else {
           if (!singleMap[key]) singleMap[key] = [];
           singleMap[key].push(enriched);
         }
@@ -200,11 +204,13 @@ export default function CalendarComponent({
 
     Object.values(allMap).forEach((dayEvents) => dayEvents.sort(compareDayEvents));
     Object.values(singleMap).forEach((dayEvents) => dayEvents.sort(compareDayEvents));
+    Object.values(multiMap).forEach((dayEvents) => dayEvents.sort(compareDayEvents));
     multiList.sort((a, b) => a._startDay - b._startDay || a._start - b._start);
 
     return {
       eventsByDate: allMap,
       singleDayEventsByDate: singleMap,
+      multiDayEventsByDate: multiMap,
       multiDayEvents: multiList,
     };
   }, [filteredEvents]);
@@ -652,7 +658,9 @@ export default function CalendarComponent({
                   className={`grid grid-cols-7 ${isPastWeek ? 'flex-none' : 'flex-1'}`}
                 >
                   {week.map((day) => {
-                    const dayEvents = singleDayEventsByDate[getDateKey(day)] || [];
+                    const dayKey = getDateKey(day);
+                    const dayEvents = singleDayEventsByDate[dayKey] || [];
+                    const dayMultiEvents = multiDayEventsByDate[dayKey] || [];
                     const isCurrMonth = isSameMonth(day, monthStart);
                     const isToDay = isToday(day);
                     const isPastDay = isBefore(day, todayStart);
@@ -660,14 +668,18 @@ export default function CalendarComponent({
                     const cellClasses = isPastWeek
                       ? 'min-h-[34px] sm:min-h-[48px] bg-slate-50/80 text-slate-400 p-0.5 sm:p-1'
                       : isToDay
-                        ? 'min-h-[96px] sm:min-h-[125px] bg-blue-50/60 ring-1 ring-inset ring-blue-400 p-0.5 sm:p-1.5'
+                        ? 'min-h-[125px] sm:min-h-[145px] bg-blue-50/60 ring-1 ring-inset ring-blue-400 px-0.5 pt-0.5 pb-4 sm:px-1.5 sm:pt-1 sm:pb-5'
                         : isPastDay
                           ? 'min-h-[82px] sm:min-h-[110px] bg-slate-50/60 text-slate-400 p-0.5 sm:p-1.5'
-                          : `min-h-[96px] sm:min-h-[125px] ${
+                          : `min-h-[125px] sm:min-h-[145px] ${
                               !isCurrMonth ? 'bg-slate-50/70 text-slate-400' : 'bg-white'
-                            } p-0.5 sm:p-1.5`;
+                            } px-0.5 pt-0.5 pb-4 sm:px-1.5 sm:pt-1 sm:pb-5`;
 
                     const maxVisible = isPastWeek ? 2 : isPastDay ? 3 : 4;
+                    const multiLabel =
+                      dayMultiEvents.length > 0
+                        ? `, ${dayMultiEvents.length} info${dayMultiEvents.length > 1 ? 's' : ''} sur plusieurs jours`
+                        : '';
 
                     return (
                       <div
@@ -678,18 +690,30 @@ export default function CalendarComponent({
                           setView('day');
                         }}
                         role="button"
-                        aria-label={`${format(day, 'd MMMM yyyy', { locale: fr })}, ${dayEvents.length} événement${dayEvents.length !== 1 ? 's' : ''}`}
+                        aria-label={`${format(day, 'd MMMM yyyy', { locale: fr })}, ${dayEvents.length} événement${dayEvents.length !== 1 ? 's' : ''}${multiLabel}`}
                       >
-                        <div className="flex items-center justify-between mb-0.5 sm:mb-1">
-                          {isToDay ? (
-                            <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wide text-blue-600">
-                              Aujourd&apos;hui
-                            </span>
-                          ) : (
-                            <span />
-                          )}
+                        <div className="min-h-[26px] sm:min-h-[30px] flex items-center justify-between gap-0.5 px-0.5 sm:px-1 pb-1 mb-1 border-b border-slate-100/90 rounded-t hover:bg-blue-100/60 transition-colors">
+                          <div className="flex items-center gap-1 min-w-0">
+                            {dayMultiEvents.length > 0 && (
+                              <span
+                                className={`inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 text-[8.5px] sm:text-[10px] font-bold leading-none flex-shrink-0 ${
+                                  isPastWeek ? 'opacity-60' : ''
+                                }`}
+                                title={dayMultiEvents.map((e) => e.title).join(' • ')}
+                                aria-label={`${dayMultiEvents.length} événement${dayMultiEvents.length > 1 ? 's' : ''} spécial/multi-jours : ${dayMultiEvents.map((e) => e.title).join(', ')}`}
+                              >
+                                <CalendarRange size={9} className="sm:w-3 sm:h-3" aria-hidden="true" />
+                                {dayMultiEvents.length}
+                              </span>
+                            )}
+                            {isToDay && (
+                              <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wide text-blue-600 truncate">
+                                {dayMultiEvents.length > 0 ? 'Auj.' : "Aujourd'hui"}
+                              </span>
+                            )}
+                          </div>
                           <span
-                            className={`w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[10px] sm:text-xs rounded-full ${
+                            className={`w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[10px] sm:text-xs rounded-full flex-shrink-0 ${
                               isToDay
                                 ? 'bg-blue-600 text-white font-bold'
                                 : isPastWeek || isPastDay
@@ -749,11 +773,15 @@ export default function CalendarComponent({
                                   e.stopPropagation();
                                   onEventClick && onEventClick(event);
                                 }}
-                                className={`text-[9.5px] sm:text-[11px] px-1 sm:px-1.5 py-0.5 sm:py-1 rounded font-medium flex items-start justify-between gap-0.5 sm:gap-1 leading-[1.15] sm:leading-snug ${getCategoryStyle(
+                                className={`text-[9.5px] sm:text-[11px] px-[3px] sm:px-1.5 py-0.5 sm:py-1 rounded font-medium flex items-start justify-between gap-0.5 sm:gap-1 leading-[1.15] sm:leading-snug ${getCategoryStyle(
                                   event.category
                                 )} ${event.status === 'pending' ? 'opacity-65 border-dashed border' : ''}`}
                               >
-                                <span className="line-clamp-3 sm:line-clamp-2 break-words min-w-0">
+                                <span
+                                  className={`${
+                                    dayEvents.length >= 3 ? 'line-clamp-4 sm:line-clamp-3' : ''
+                                  } break-words min-w-0`}
+                                >
                                   {!event.all_day && (
                                     <span className="font-bold opacity-90 mr-0.5 sm:mr-1">
                                       {formatCompactTime(event._start)}
@@ -973,7 +1001,15 @@ export default function CalendarComponent({
                           ev.category
                         )}`}
                       >
-                        <span className="truncate">{ev.title}</span>
+                        <span
+                          className={
+                            days.length === 1
+                              ? 'whitespace-normal break-words leading-snug'
+                              : 'truncate'
+                          }
+                        >
+                          {ev.title}
+                        </span>
                         {renderEventBadges(ev, true)}
                       </div>
                     ))}
