@@ -1,0 +1,512 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Commune de Dunieres//Calendrier Unifie//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Calendrier Dunières
+X-WR-TIMEZONE:Europe/Paris
+BEGIN:VEVENT
+UID:c74fcba9-a180-4539-8472-5cc9594d75da@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261203T180000Z
+DTEND:20261203T200000Z
+SUMMARY:HPVC - Temps convivial
+LOCATION:Dunières
+CATEGORIES:Conseil Intercommunal
+END:VEVENT
+BEGIN:VEVENT
+UID:1e4f0dbb-4662-4256-9c9b-4efbf6d498f7@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20261204
+DTEND;VALUE=DATE:20261205
+SUMMARY:Boutique de Noël de la Croix-Rouge
+DESCRIPTION:La Croix-Rouge de Dunières propose une sélection de vêtement
+ s de fêtes pour femmes\, ainsi que des jeux et des jouets. Des boissons c
+ haudes et des papillotes sont offertes aux visiteurs.\n\nSource : https://
+ station.illiwap.com/fr/public/43087/actu/croix-rouge-20-1-1-1-1-1-1-1-1-1-
+ 1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-2-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-2-1-1-1-
+ 1-1-1-1-2-1-1
+LOCATION:Dunières
+CATEGORIES:Événement Associatif
+URL:https://station.illiwap.com/fr/public/43087/actu/croix-rouge-20-1-1-1-1
+ -1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-2-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1
+ -1-2-1-1-1-1-1-1-1-2-1-1
+END:VEVENT
+BEGIN:VEVENT
+UID:67445f6d-5040-4321-8e0e-16cdffe0c6b2@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261204T141500Z
+DTEND:20261204T161500Z
+SUMMARY:Dernier délai pour confirmer le Noël du personnel
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:4d62f030-8fbf-421d-8228-d9db434a409e@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261204T170000Z
+DTEND:20261204T223000Z
+SUMMARY:Embrasement de l’eglise
+DESCRIPTION:Embrasement de l’église suivit du troquet du CCAS\n\nSource 
+ : https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/actu
+ /decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
+LOCATION:Eglise
+CATEGORIES:Autre
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
+ u/decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
+END:VEVENT
+BEGIN:VEVENT
+UID:5871fae0-d239-4104-8ed1-da897792f293@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261207T160000Z
+DTEND:20261207T210000Z
+SUMMARY:Travail plan de mandat HPVC
+LOCATION:Dunières
+CATEGORIES:Conseil Intercommunal
+END:VEVENT
+BEGIN:VEVENT
+UID:6fe12c3a-57a5-4709-9430-fb34b0d86870@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261211T190000Z
+DTEND:20261211T210000Z
+SUMMARY:Commission sport
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:f78ab424-d7d4-413b-adb4-c28ab36e1998@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261214T190000Z
+DTEND:20261214T210000Z
+SUMMARY:Conseil municipal
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:b427da8f-2cc4-44e3-a8d0-f85a719679a8@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261215T173000Z
+DTEND:20261215T193000Z
+SUMMARY:Noël du personnel
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:ef75ec74-b6ff-48ad-aeba-b3e307e9745f@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261219T170000Z
+DTEND:20261219T190000Z
+SUMMARY:Ouverture de la 19ème fenêtre du calendrier de l'Avent
+DESCRIPTION:Venez assister à l'ouverture de la 19ème fenêtre du calendri
+ er de l'Avent sur la place de la Bobine. L'événement est suivi d'un troq
+ uet dans les salles annexes\, organisé par l'association Ephata.\n\nSourc
+ e : https://station.illiwap.com/fr/public/43087/actu/calendrier-de-l-avent
+ -place-de-la-bobine-2
+LOCATION:Place de la Bobine\, 43220 Dunières
+CATEGORIES:Événement Associatif
+URL:https://station.illiwap.com/fr/public/43087/actu/calendrier-de-l-avent-
+ place-de-la-bobine-2
+END:VEVENT
+BEGIN:VEVENT
+UID:88484022-2fde-4378-8e86-fd02e84004fd@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:Interdiction temporaire des articles pyrotechniques et de la vente 
+ de carburant
+DESCRIPTION:Un arrêté préfectoral interdit la vente\, la cession\, l'uti
+ lisation et le transport d'artifices de divertissement ainsi que la vente 
+ de carburant à emporter du 21 décembre 2026 au 2 janvier 2027 inclus sur
+  la commune.\n\nSource : https://station.illiwap.com/fr/public/43087/actu/
+ ap-interdiction-d-utilisation-articles-pyrotechniques
+LOCATION:Dunières
+CATEGORIES:Alertes & Météo
+URL:https://station.illiwap.com/fr/public/43087/actu/ap-interdiction-d-util
+ isation-articles-pyrotechniques
+END:VEVENT
+BEGIN:VEVENT
+UID:e0e47887-53bf-4cec-83bd-e9a56a103ff6@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261221T190000Z
+DTEND:20261221T210000Z
+SUMMARY:Conseil Communautaire 
+DESCRIPTION:Séance du conseil communautaire de Haut Pays du Velay Communau
+ té à Saint-Bonnet-le-Froid. L'ordre du jour complet est consultable en l
+ igne.\n\nSource : https://station.illiwap.com/fr/public/haut-pays-du-velay
+ -communaute/actu/prochain-conseil-communautaire-14-3-1
+LOCATION:Saint Bonnet
+CATEGORIES:Conseil Intercommunal
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
+ u/prochain-conseil-communautaire-14-3-1
+END:VEVENT
+BEGIN:VEVENT
+UID:269f1dbd-6b85-4018-ad2e-cc995043d0de@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261222T133000Z
+DTEND:20261222T153000Z
+SUMMARY:Découverte d'œuvres autour de Noël à la Micro-Folie
+DESCRIPTION:Venez découvrir l'histoire du sapin de Noël\, des boules déc
+ oratives et de Saint Nicolas à travers une sélection d'œuvres au musée
+  numérique. L'atelier est proposé en libre accès pour tout public.\n\nT
+ arif : Gratuit\n\nSource : https://station.illiwap.com/fr/public/43087-la-
+ bobine-creative/actu/14h30-aujourd-hui-a-la-micro-folie-noel
+LOCATION:Micro-Folie\, Dunières
+CATEGORIES:Événement Culturel
+URL:https://station.illiwap.com/fr/public/43087-la-bobine-creative/actu/14h
+ 30-aujourd-hui-a-la-micro-folie-noel
+END:VEVENT
+BEGIN:VEVENT
+UID:4fd978cd-53ea-4872-8138-b14b9efc8d4a@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261222T154500Z
+DTEND:20261222T161500Z
+SUMMARY:Ouverture de la 22ème fenêtre du calendrier de l'Avent
+DESCRIPTION:Venez assister à l'ouverture de la 22ème fenêtre du calendri
+ er de l'Avent sur la Place de la Bobine\, animée par Lud en bulles (Fjep)
+ .\n\nTarif : Gratuit\n\nSource : https://station.illiwap.com/fr/public/430
+ 87/actu/calendrier-de-l-avant-place-de-la-bobine-1
+LOCATION:Place de la Bobine\, 43220 Dunières
+CATEGORIES:Événement Culturel
+URL:https://station.illiwap.com/fr/public/43087/actu/calendrier-de-l-avant-
+ place-de-la-bobine-1
+END:VEVENT
+BEGIN:VEVENT
+UID:867d2bf0-03a4-4e9b-8427-a5ed6fdade94@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261222T190000Z
+DTEND:20261222T210000Z
+SUMMARY:Réunion commission sécurité\, social\, communication
+DESCRIPTION:Pkan de mandar
+LOCATION:Mairie
+CATEGORIES:Autre
+END:VEVENT
+BEGIN:VEVENT
+UID:e0b3f9d7-dba1-466a-b232-9004f1d3ce14@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261223T133000Z
+DTEND:20261223T153000Z
+SUMMARY:Visite commentée exposition Lumière et matière
+DESCRIPTION:Visite commentée du musée numérique à la Bobine créative.\
+ n\nTarif : Gratuit\n\nSource : https://station.illiwap.com/fr/public/haut-
+ pays-du-velay-communaute/actu/decembre-haut-pays-du-velay-ca-se-passe-pres
+ -de-chez-2
+LOCATION:Bobine créative\, Dunières
+CATEGORIES:Événement Culturel
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
+ u/decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
+END:VEVENT
+BEGIN:VEVENT
+UID:627f3d67-0c49-4dcb-b5a3-1eb7543202b3@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261223T133000Z
+DTEND:20261223T143000Z
+SUMMARY:Micro pause Forêt enchantée
+DESCRIPTION:Découverte de la forêt enchantée et jeu de mémo artistique 
+ pour les enfants de 6 à 10 ans.\n\nTarif : Gratuit\n\nSource : https://st
+ ation.illiwap.com/fr/public/haut-pays-du-velay-communaute/actu/decembre-ha
+ ut-pays-du-velay-ca-se-passe-pres-de-chez-2
+LOCATION:Bobine créative\, Dunières
+CATEGORIES:Enfance & Jeunesse
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
+ u/decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
+END:VEVENT
+BEGIN:VEVENT
+UID:7945df1e-57f6-4ce3-9140-bcc9fcd40b9e@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261225
+SUMMARY:Information abonnés suite à coupure d'eau
+DESCRIPTION:Suite à une coupure ou une intervention sur le réseau\, l'eau
+  peut temporairement être colorée. Il est conseillé de laisser couler l
+ 'eau froide quelques minutes pour qu'elle redevienne claire.\n\nSource : h
+ ttps://station.illiwap.com/fr/public/43087/actu/info-abonnes-suite-a-coupu
+ res-d-eau
+LOCATION:Dunières
+CATEGORIES:Services & Déchets
+URL:https://station.illiwap.com/fr/public/43087/actu/info-abonnes-suite-a-c
+ oupures-d-eau
+END:VEVENT
+BEGIN:VEVENT
+UID:9b6e8e64-3bb2-4770-83ba-cd2d3fba9d85@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261224T090000Z
+DTEND:20261224T100000Z
+SUMMARY:Atelier créatif Henri Matisse
+DESCRIPTION:Atelier créatif pour les 6-10 ans autour des formes et de l'ar
+ tiste Henri Matisse sur la thématique de Noël.\n\nTarif : Gratuit\n\nSou
+ rce : https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/
+ actu/decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
+LOCATION:Bobine créative\, Dunières
+CATEGORIES:Enfance & Jeunesse
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
+ u/decembre-haut-pays-du-velay-ca-se-passe-pres-de-chez-2
+END:VEVENT
+BEGIN:VEVENT
+UID:e3912886-f5e0-4aba-9e31-40d02d1250bb@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261224T183000Z
+DTEND:20261225T203000Z
+SUMMARY:Messes et cultes de Noël à Dunières et dans le département
+DESCRIPTION:Découvrez le programme complet des messes catholiques et culte
+ s protestants de Noël organisés en Haute-Loire les 24 et 25 décembre\, 
+ incluant la célébration prévue à Dunières.\n\nSource : https://www.la
+ commere43.fr/actualites/item/87237-messes-et-cultes-de-noel-voici-les-hora
+ ires-des-24-et-25-decembre-en-haute-loire.html
+LOCATION:Dunières et Haute-Loire
+CATEGORIES:Événement Culturel
+URL:https://www.lacommere43.fr/actualites/item/87237-messes-et-cultes-de-no
+ el-voici-les-horaires-des-24-et-25-decembre-en-haute-loire.html
+END:VEVENT
+BEGIN:VEVENT
+UID:a7bdb45a-5f03-4520-bcea-1a1356945965@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20261226
+SUMMARY:Fermeture exceptionnelle de la mairie pendant les fêtes de fin d'a
+ nnée
+DESCRIPTION:La mairie de Dunières sera exceptionnellement fermée les 25 e
+ t 26 décembre ainsi que les 1er et 2 janvier à l'occasion des fêtes de 
+ fin d'année.\n\nSource : https://station.illiwap.com/fr/public/43087/actu
+ /mairie-fermee-214
+LOCATION:Mairie de Dunières
+CATEGORIES:Rendez-vous
+URL:https://station.illiwap.com/fr/public/43087/actu/mairie-fermee-214
+END:VEVENT
+BEGIN:VEVENT
+UID:bd8a544c-20a5-43dd-9fdd-acb906190fc8@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20261226
+SUMMARY:Joyeux Noël à tous les Duniérois
+DESCRIPTION:La municipalité de Dunières souhaite un joyeux Noël à l'ens
+ emble des administrés.\n\nSource : https://station.illiwap.com/fr/public/
+ 43087/actu/joyeux-noel-111
+LOCATION:Dunières
+CATEGORIES:Autre
+URL:https://station.illiwap.com/fr/public/43087/actu/joyeux-noel-111
+END:VEVENT
+BEGIN:VEVENT
+UID:71449dbc-b2bc-48f1-896d-1e57a2015e24@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20270102
+SUMMARY:Annulation du marché hebdomadaire des fêtes de fin d'année
+DESCRIPTION:En raison des fêtes de fin d'année\, il n'y aura pas de march
+ é hebdomadaire les vendredis 25 décembre 2026 et 1er janvier 2027.\n\nSo
+ urce : https://station.illiwap.com/fr/public/43087/actu/marche-hebdomadair
+ e-du-vendredi-21
+LOCATION:Dunières
+CATEGORIES:Services & Déchets
+URL:https://station.illiwap.com/fr/public/43087/actu/marche-hebdomadaire-du
+ -vendredi-21
+END:VEVENT
+BEGIN:VEVENT
+UID:4cf9d288-a4a9-444a-8393-0213611d0a5a@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20270101
+SUMMARY:Fermeture exceptionnelle de l'Agence Postale Communale et de la Mai
+ son France Services
+DESCRIPTION:L'Agence Postale Communale et la Maison France Services de Duni
+ ères seront exceptionnellement fermées du 28 décembre au 31 décembre i
+ nclus pour les fêtes de fin d'année.\n\nSource : https://station.illiwap
+ .com/fr/public/43087/actu/fermeture-mfs-apc-5-2-1
+LOCATION:France Services / Agence Postale Communale\, Dunières
+CATEGORIES:Services & Déchets
+URL:https://station.illiwap.com/fr/public/43087/actu/fermeture-mfs-apc-5-2-
+ 1
+END:VEVENT
+BEGIN:VEVENT
+UID:e176d70e-2cde-4258-8406-e9d9af84cb88@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Modification de collecte des déchets - Jour férié du 1er janvier
+DESCRIPTION:En raison du jour férié du vendredi 1er janvier 2027\, la col
+ lecte des déchets est avancée au mercredi 30 décembre 2026.\n\nSource :
+  https://station.illiwap.com/fr/public/43087/actu/info-sictom-88-1
+LOCATION:Dunières
+CATEGORIES:Services & Déchets
+URL:https://station.illiwap.com/fr/public/43087/actu/info-sictom-88-1
+END:VEVENT
+BEGIN:VEVENT
+UID:0fb6b026-c51b-4338-a3d3-2f7732a43980@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261230T133000Z
+DTEND:20261230T153000Z
+SUMMARY:Tournoi amical de tennis de table
+DESCRIPTION:Un tournoi amical de tennis de table ouvert à tous est organis
+ é à la salle omnisports. L'accès est gratuit et sera suivi d'un apérit
+ if offert.\n\nTarif : Gratuit\n\nSource : https://station.illiwap.com/fr/p
+ ublic/43087/actu/tournoi-de-tennis-de-table-12
+LOCATION:Salle omnisports de Dunières
+CATEGORIES:Événement Associatif
+URL:https://station.illiwap.com/fr/public/43087/actu/tournoi-de-tennis-de-t
+ able-12
+END:VEVENT
+BEGIN:VEVENT
+UID:ed95f3b5-b5a4-494d-b591-20428860fb40@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20261230T150000Z
+DTEND:20261230T180000Z
+SUMMARY:Collecte de don du sang
+DESCRIPTION:Une collecte de sang organisée par l'Établissement français 
+ du sang se tient au pôle associatif. Les donneurs sont invités à partic
+ iper pour sauver des vies\, avec possibilité de prise de rendez-vous en l
+ igne.\n\nTarif : Gratuit\n\nSource : https://station.illiwap.com/fr/public
+ /43087/actu/don-de-sang-564-1-1
+LOCATION:Pôle associatif\, Dunières
+CATEGORIES:Rendez-vous
+URL:https://station.illiwap.com/fr/public/43087/actu/don-de-sang-564-1-1
+END:VEVENT
+BEGIN:VEVENT
+UID:5d946e62-0b28-4437-bf0a-3ade3974d6a5@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270103
+SUMMARY:Fermeture exceptionnelle de la mairie
+DESCRIPTION:La mairie de Dunières sera fermée les 1er et 2 janvier pour l
+ es fêtes de fin d'année.\n\nSource : https://station.illiwap.com/fr/publ
+ ic/43087/actu/mairie-fermee-214-1
+LOCATION:Mairie de Dunières
+CATEGORIES:Services & Déchets
+URL:https://station.illiwap.com/fr/public/43087/actu/mairie-fermee-214-1
+END:VEVENT
+BEGIN:VEVENT
+UID:d8f37c76-5186-4435-8ce3-fb38f95a3147@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Offre d'emploi : Agent d'accueil et d'entretien à la piscine inter
+ communale
+DESCRIPTION:Haut Pays du Velay Communauté recrute un agent d'accueil et d'
+ entretien à temps non complet (24h/semaine) pour la piscine intercommunal
+ e de Dunières dans le cadre d'un CDD du 1er janvier au 31 mars 2027. Les 
+ candidatures sont à adresser au service ressources humaines.\n\nSource : 
+ https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/actu/e
+ mploi-24-h-semaine-agent-d-accueil-et-d-entretien
+LOCATION:Piscine intercommunale\, Dunières
+CATEGORIES:Services & Déchets
+URL:https://station.illiwap.com/fr/public/haut-pays-du-velay-communaute/act
+ u/emploi-24-h-semaine-agent-d-accueil-et-d-entretien
+END:VEVENT
+BEGIN:VEVENT
+UID:29f4bce9-a713-45f7-baf3-4b48cd7c1fa7@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Meilleurs vœux 2027
+DESCRIPTION:La municipalité de Dunières vous adresse ses meilleurs vœux 
+ pour cette nouvelle année 2027.\n\nSource : https://station.illiwap.com/f
+ r/public/43087/actu/joyeux-noel-111-1
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+URL:https://station.illiwap.com/fr/public/43087/actu/joyeux-noel-111-1
+END:VEVENT
+BEGIN:VEVENT
+UID:ec7680d9-6c36-480e-8e2e-0e76698d5d74@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20270101T053000Z
+DTEND:20270101T112000Z
+SUMMARY:Haut Pays du Velay - Recrutement de deux agents
+DESCRIPTION:La communauté de communes recrute un agent d'accueil et d'entr
+ etien pour la piscine intercommunale de Dunières et un agent social pour 
+ le portage de repas à domicile à partir du 1er janvier 2027.\n\nSource :
+  https://station.illiwap.com/fr/public/43087/actu/haut-pays-du-velay-2-pos
+ tes-a-pourvoir-2
+LOCATION:Dunières et territoire intercommunal
+CATEGORIES:Conseil Intercommunal
+URL:https://station.illiwap.com/fr/public/43087/actu/haut-pays-du-velay-2-p
+ ostes-a-pourvoir-2
+END:VEVENT
+BEGIN:VEVENT
+UID:e20feecb-696d-47a6-9a7d-bd1191ae4a75@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20270102T080000Z
+DTEND:20270102T110000Z
+SUMMARY:Ouverture de la boutique Croix-Rouge
+DESCRIPTION:La boutique Croix-Rouge de Dunières vous accueille pour sa per
+ manence le samedi 2 janvier de 9h00 à 12h00.\n\nSource : https://station.
+ illiwap.com/fr/public/43087/actu/croix-rouge-20-1-1-1-1-1-1-1-1-1-1-1-1-1-
+ 1-1-1-1-1-1-1-1-1-1-1-2-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-2-1-1-1-1-1-1-1-
+ 2-1-2
+LOCATION:Dunières
+CATEGORIES:Rendez-vous
+URL:https://station.illiwap.com/fr/public/43087/actu/croix-rouge-20-1-1-1-1
+ -1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-2-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1
+ -1-2-1-1-1-1-1-1-1-2-1-2
+END:VEVENT
+BEGIN:VEVENT
+UID:9e27ebb1-028e-4872-acf3-809d16e01178@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270107
+SUMMARY:Collecte exceptionnelle des ordures ménagères
+DESCRIPTION:En raison de deux semaines impaires consécutives\, le SICTOM m
+ et en place des collectes supplémentaires exceptionnelles en semaine 1 de
+  l'année 2027 pour les secteurs habituellement collectés les semaines pa
+ ires.\n\nSource : https://station.illiwap.com/fr/public/43087/actu/collect
+ e-des-ordures-menageres-377
+LOCATION:Dunières (Le Crouzet\, Rte du Champ\, Le Solier\, Rue des Sources
+ \, Rte de la Vernelle\, Rue de Saint Pal\, Allée du Solier\, Lot La Côte
+ )
+CATEGORIES:Services & Déchets
+URL:https://station.illiwap.com/fr/public/43087/actu/collecte-des-ordures-m
+ enageres-377
+END:VEVENT
+BEGIN:VEVENT
+UID:af6c7250-bf63-404b-8564-912bd40a367f@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Fermeture de la rue de Saint-Pal pour travaux de réseaux télécom
+DESCRIPTION:En raison de travaux de pose de réseaux télécoms par l'entre
+ prise LBTP\, la circulation est interdite rue de Saint-Pal à compter du 4
+  janvier 2027 et jusqu'à la fin du chantier\, sauf pour les riverains et 
+ les véhicules de secours. Le stationnement est également interdit à pro
+ ximité de la zone de travaux.\n\nSource : https://station.illiwap.com/fr/
+ public/43087/actu/travaux-rue-de-saint-pal-fermee
+LOCATION:Rue de Saint-Pal\, 43220 Dunières
+CATEGORIES:Travaux & Voirie
+URL:https://station.illiwap.com/fr/public/43087/actu/travaux-rue-de-saint-p
+ al-fermee
+END:VEVENT
+BEGIN:VEVENT
+UID:79a8a46f-4681-4256-9033-89218528c00a@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20270122T170000Z
+DTEND:20270122T183000Z
+SUMMARY:Cérémonie des vœux de la municipalité
+DESCRIPTION:Cérémonie des vœux de la municipalité\, présence des jeune
+ s élus vivement souhaitée.
+LOCATION:Cinéma de Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:43348138-3198-4227-80ee-9f84c55f8289@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20270216T190000Z
+DTEND:20270216T210000Z
+SUMMARY:Conseil municipal
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:8381e6fa-e9df-4539-b73a-21c8cf964008@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20270315T170000Z
+DTEND:20270315T190000Z
+SUMMARY:Commission Finances 
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+BEGIN:VEVENT
+UID:83fa1554-ad08-4928-a765-92ec900455da@calendrier.dunieres.fr
+DTSTAMP:20270101T150701Z
+DTSTART:20270406T180000Z
+DTEND:20270406T200000Z
+SUMMARY:Conseil municipal
+LOCATION:Dunières
+CATEGORIES:Conseil Communal
+END:VEVENT
+END:VCALENDAR
