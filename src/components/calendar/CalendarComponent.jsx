@@ -79,6 +79,9 @@ const getEventDaySpan = (event) => {
   };
 };
 
+const formatCompactTime = (date) =>
+  date.getMinutes() === 0 ? format(date, "H'h'") : format(date, "H'h'mm");
+
 const formatDateRange = (startDay, endDay) => {
   if (isSameDay(startDay, endDay)) {
     return format(startDay, 'd MMM', { locale: fr });
@@ -112,9 +115,10 @@ export default function CalendarComponent({
   const [showTerritory, setShowTerritory] = useState(false);
   const [showFiltersMobile, setShowFiltersMobile] = useState(false);
   const [showSubscribeModal, setShowSubscribeModal] = useState(false);
-  const [showMultiDayBanner, setShowMultiDayBanner] = useState(true);
+  const [showMultiDayBanner, setShowMultiDayBanner] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : true
+  );
   const [showAllMultiDay, setShowAllMultiDay] = useState(false);
-  const [selectedMobileDate, setSelectedMobileDate] = useState(null);
 
   const territoryCount = useMemo(
     () => events.filter((evt) => isTerritoryEvent(evt)).length,
@@ -270,14 +274,12 @@ export default function CalendarComponent({
           : 'EEEE d MMMM yyyy';
 
     const next = () => {
-      setSelectedMobileDate(null);
       if (view === 'month') setCurrentDate(addMonths(currentDate, 1));
       if (view === 'week') setCurrentDate(addWeeks(currentDate, 1));
       if (view === 'day' || view === 'agenda') setCurrentDate(addDays(currentDate, 1));
     };
 
     const prev = () => {
-      setSelectedMobileDate(null);
       if (view === 'month') setCurrentDate(subMonths(currentDate, 1));
       if (view === 'week') setCurrentDate(subWeeks(currentDate, 1));
       if (view === 'day' || view === 'agenda') setCurrentDate(subDays(currentDate, 1));
@@ -308,10 +310,7 @@ export default function CalendarComponent({
               </button>
             </div>
             <button
-              onClick={() => {
-                setSelectedMobileDate(null);
-                setCurrentDate(new Date());
-              }}
+              onClick={() => setCurrentDate(new Date())}
               className="px-2.5 py-1 text-xs sm:text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-md transition-colors whitespace-nowrap flex-shrink-0"
             >
               Aujourd&apos;hui
@@ -615,94 +614,6 @@ export default function CalendarComponent({
     );
   };
 
-  const renderMobileEventCard = (event, isPastDay = false) => {
-    const rsvpCount = publicCountsMap[event.id] || 0;
-    const isAi = event.source_type === 'web_ai' || event.source_type === 'gmail_ai';
-    const isMulti = Boolean(event._isMultiDay);
-    return (
-      <div
-        key={event.id}
-        onClick={() => onEventClick && onEventClick(event)}
-        role="button"
-        className={`p-3 rounded-xl border border-slate-200 cursor-pointer hover:shadow-sm transition-shadow bg-white relative overflow-hidden ${
-          isPastDay ? 'opacity-70' : ''
-        } ${event.status === 'pending' ? 'border-dashed' : ''}`}
-      >
-        <div
-          className={`absolute left-0 top-0 bottom-0 w-1.5 ${getCategoryDot(event.category)}`}
-          aria-hidden="true"
-        />
-        <div className="pl-2 space-y-1.5">
-          <div className="flex items-start justify-between gap-2">
-            <h4 className="font-bold text-sm text-slate-900 leading-snug">
-              {event.title}
-            </h4>
-            <span className="inline-flex items-center gap-1 flex-shrink-0 pt-0.5">
-              {event.is_private && (
-                <Lock size={13} className="text-orange-600" title="Réunion interne" />
-              )}
-              {isAdmin && isAi && (
-                <Sparkles size={13} className="text-blue-600" title="Import automatique IA" />
-              )}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
-            <div className="flex items-center gap-1">
-              <Clock size={12} className="text-slate-400 flex-shrink-0" aria-hidden="true" />
-              <span>
-                {isMulti && event._startDay && event._endDay
-                  ? `${formatDateRange(event._startDay, event._endDay)}${
-                      event.all_day ? '' : ` · ${format(event._start, 'HH:mm')} - ${format(event._end, 'HH:mm')}`
-                    }`
-                  : event.all_day
-                    ? 'Toute la journée'
-                    : `${format(new Date(event.start_time), 'HH:mm')} - ${format(
-                        new Date(event.end_time),
-                        'HH:mm'
-                      )}`}
-              </span>
-            </div>
-            {event.location && (
-              <div className="flex items-center gap-1 min-w-0">
-                <MapPin size={12} className="text-slate-400 flex-shrink-0" aria-hidden="true" />
-                <span>{event.location}</span>
-              </div>
-            )}
-            {rsvpCount > 0 && (
-              <div className="flex items-center gap-1 text-blue-600 font-medium">
-                <Users size={12} aria-hidden="true" />
-                <span>
-                  {rsvpCount} participant{rsvpCount > 1 ? 's' : ''}
-                </span>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span
-              className={`inline-block px-2 py-0.5 text-[11px] rounded font-medium ${getCategoryStyle(
-                event.category
-              )}`}
-            >
-              {event.category}
-            </span>
-            {event.price && (
-              <span className="inline-block px-2 py-0.5 text-[11px] rounded font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                {event.price}
-              </span>
-            )}
-            {isAdmin && event.status === 'pending' && (
-              <span className="px-2 py-0.5 text-[11px] bg-yellow-100 text-yellow-800 rounded-full font-medium">
-                En attente
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   const renderMonth = () => {
     const todayStart = startOfDay(new Date());
     const monthStart = startOfMonth(currentDate);
@@ -716,48 +627,17 @@ export default function CalendarComponent({
       weeks.push(days.slice(i, i + 7));
     }
 
-    // Données pour la liste mobile par défaut ("Aujourd'hui & prochains jours" ou mois affiché)
-    const isViewingCurrentMonth = isSameMonth(currentDate, todayStart);
-    const mobileListStart = isViewingCurrentMonth ? todayStart : monthStart;
-    const mobileListEnd = isViewingCurrentMonth ? addDays(todayStart, 30) : monthEnd;
-
-    const mobileUpcomingGrouped = {};
-    if (!selectedMobileDate) {
-      filteredEvents.forEach((event) => {
-        const span = getEventDaySpan(event);
-        if (span.isMultiDay) return;
-        if (isBefore(span.startDay, mobileListStart) || isAfter(span.startDay, mobileListEnd)) {
-          return;
-        }
-        const key = getDateKey(span.startDay);
-        if (!mobileUpcomingGrouped[key]) mobileUpcomingGrouped[key] = [];
-        mobileUpcomingGrouped[key].push({
-          ...event,
-          _start: span.start,
-          _end: span.end,
-          _startDay: span.startDay,
-          _endDay: span.endDay,
-          _isMultiDay: false,
-        });
-      });
-      Object.values(mobileUpcomingGrouped).forEach((list) => list.sort(compareDayEvents));
-    }
-    const mobileUpcomingDates = Object.keys(mobileUpcomingGrouped).sort();
-    const selectedDayEvents = selectedMobileDate
-      ? eventsByDate[getDateKey(selectedMobileDate)] || []
-      : [];
-
     return (
       <div className="flex-grow flex flex-col min-h-0">
         {renderMultiDayBanner(monthStart, monthEnd)}
 
-        {/* Vue Desktop : grille Mois dynamique (semaines passées compressées, présent/futur agrandis) */}
-        <div className="hidden sm:flex flex-grow flex-col min-h-0">
+        {/* Grille Mois unifiée responsive (semaines passées compressées, présent/futur agrandis) */}
+        <div className="flex-grow flex flex-col min-h-0">
           <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
             {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((day) => (
               <div
                 key={day}
-                className="py-2 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider"
+                className="py-1.5 sm:py-2 text-center text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider"
               >
                 {day}
               </div>
@@ -778,21 +658,21 @@ export default function CalendarComponent({
                     const isPastDay = isBefore(day, todayStart);
 
                     const cellClasses = isPastWeek
-                      ? 'min-h-[48px] bg-slate-50/80 text-slate-400 p-1'
+                      ? 'min-h-[34px] sm:min-h-[48px] bg-slate-50/80 text-slate-400 p-0.5 sm:p-1'
                       : isToDay
-                        ? 'min-h-[120px] bg-blue-50/50 ring-1 ring-inset ring-blue-300 p-1.5'
+                        ? 'min-h-[96px] sm:min-h-[125px] bg-blue-50/60 ring-1 ring-inset ring-blue-400 p-0.5 sm:p-1.5'
                         : isPastDay
-                          ? 'min-h-[110px] bg-slate-50/50 text-slate-400 p-1.5'
-                          : `min-h-[120px] ${
+                          ? 'min-h-[82px] sm:min-h-[110px] bg-slate-50/60 text-slate-400 p-0.5 sm:p-1.5'
+                          : `min-h-[96px] sm:min-h-[125px] ${
                               !isCurrMonth ? 'bg-slate-50/70 text-slate-400' : 'bg-white'
-                            } p-1.5`;
+                            } p-0.5 sm:p-1.5`;
 
                     const maxVisible = isPastWeek ? 2 : isPastDay ? 3 : 4;
 
                     return (
                       <div
                         key={day.toString()}
-                        className={`border-b border-r border-slate-200 cursor-pointer transition-colors flex flex-col ${cellClasses} hover:bg-slate-50`}
+                        className={`border-b border-r border-slate-200 cursor-pointer transition-colors flex flex-col min-w-0 ${cellClasses} hover:bg-slate-50`}
                         onClick={() => {
                           setCurrentDate(day);
                           setView('day');
@@ -800,16 +680,16 @@ export default function CalendarComponent({
                         role="button"
                         aria-label={`${format(day, 'd MMMM yyyy', { locale: fr })}, ${dayEvents.length} événement${dayEvents.length !== 1 ? 's' : ''}`}
                       >
-                        <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center justify-between mb-0.5 sm:mb-1">
                           {isToDay ? (
-                            <span className="text-[10px] font-bold uppercase tracking-wide text-blue-600">
+                            <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wide text-blue-600">
                               Aujourd&apos;hui
                             </span>
                           ) : (
                             <span />
                           )}
                           <span
-                            className={`w-6 h-6 flex items-center justify-center text-xs rounded-full ${
+                            className={`w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[10px] sm:text-xs rounded-full ${
                               isToDay
                                 ? 'bg-blue-600 text-white font-bold'
                                 : isPastWeek || isPastDay
@@ -820,7 +700,7 @@ export default function CalendarComponent({
                             {format(day, 'd')}
                           </span>
                         </div>
-                        <div className="space-y-1">
+                        <div className="space-y-0.5 sm:space-y-1">
                           {dayEvents.slice(0, maxVisible).map((event) => {
                             if (isPastWeek) {
                               return (
@@ -830,12 +710,14 @@ export default function CalendarComponent({
                                     e.stopPropagation();
                                     onEventClick && onEventClick(event);
                                   }}
-                                  className={`text-[10px] px-1 py-0.5 rounded font-medium flex items-center justify-between gap-1 opacity-60 hover:opacity-100 transition-opacity ${getCategoryStyle(
+                                  className={`text-[8px] sm:text-[10px] px-0.5 sm:px-1 py-0 sm:py-0.5 rounded font-medium flex items-center justify-between gap-0.5 sm:gap-1 opacity-55 hover:opacity-100 transition-opacity ${getCategoryStyle(
                                     event.category
                                   )} ${event.status === 'pending' ? 'border-dashed border' : ''}`}
                                 >
-                                  <span className="truncate">{event.title}</span>
-                                  {renderEventBadges(event, true)}
+                                  <span className="truncate min-w-0">{event.title}</span>
+                                  <span className="hidden sm:inline-flex flex-shrink-0">
+                                    {renderEventBadges(event, true)}
+                                  </span>
                                 </div>
                               );
                             }
@@ -848,12 +730,14 @@ export default function CalendarComponent({
                                     e.stopPropagation();
                                     onEventClick && onEventClick(event);
                                   }}
-                                  className={`text-[10px] px-1.5 py-0.5 rounded font-medium flex items-center justify-between gap-1 opacity-70 hover:opacity-100 transition-opacity ${getCategoryStyle(
+                                  className={`text-[8.5px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded font-medium flex items-center justify-between gap-0.5 sm:gap-1 opacity-65 hover:opacity-100 transition-opacity ${getCategoryStyle(
                                     event.category
                                   )} ${event.status === 'pending' ? 'border-dashed border' : ''}`}
                                 >
-                                  <span className="truncate">{event.title}</span>
-                                  {renderEventBadges(event, true)}
+                                  <span className="truncate min-w-0">{event.title}</span>
+                                  <span className="hidden sm:inline-flex flex-shrink-0">
+                                    {renderEventBadges(event, true)}
+                                  </span>
                                 </div>
                               );
                             }
@@ -865,27 +749,39 @@ export default function CalendarComponent({
                                   e.stopPropagation();
                                   onEventClick && onEventClick(event);
                                 }}
-                                className={`text-[11px] px-1.5 py-1 rounded font-medium flex items-start justify-between gap-1 leading-snug ${getCategoryStyle(
+                                className={`text-[9.5px] sm:text-[11px] px-1 sm:px-1.5 py-0.5 sm:py-1 rounded font-medium flex items-start justify-between gap-0.5 sm:gap-1 leading-[1.15] sm:leading-snug ${getCategoryStyle(
                                   event.category
                                 )} ${event.status === 'pending' ? 'opacity-65 border-dashed border' : ''}`}
                               >
-                                <span className="line-clamp-2">
+                                <span className="line-clamp-3 sm:line-clamp-2 break-words min-w-0">
                                   {!event.all_day && (
-                                    <span className="font-bold opacity-90 mr-1">
-                                      {format(event._start, 'HH:mm')}
+                                    <span className="font-bold opacity-90 mr-0.5 sm:mr-1">
+                                      {formatCompactTime(event._start)}
                                     </span>
                                   )}
                                   {event.title}
                                 </span>
-                                {renderEventBadges(event, true)}
+                                <span className="hidden sm:inline-flex flex-shrink-0">
+                                  {renderEventBadges(event, true)}
+                                </span>
+                                {event.is_private && (
+                                  <Lock
+                                    size={8}
+                                    className="sm:hidden flex-shrink-0 mt-0.5 opacity-90"
+                                    title="Réunion interne"
+                                  />
+                                )}
                               </div>
                             );
                           })}
                           {dayEvents.length > maxVisible && (
-                            <div className="text-[10px] text-slate-500 font-semibold text-center">
+                            <div className="text-[9px] sm:text-[10px] text-slate-500 font-semibold text-center">
                               +{dayEvents.length - maxVisible}
                               {!isPastWeek && (
-                                <> autre{dayEvents.length - maxVisible > 1 ? 's' : ''}</>
+                                <span className="hidden sm:inline">
+                                  {' '}
+                                  autre{dayEvents.length - maxVisible > 1 ? 's' : ''}
+                                </span>
                               )}
                             </div>
                           )}
@@ -896,149 +792,6 @@ export default function CalendarComponent({
                 </div>
               );
             })}
-          </div>
-        </div>
-
-        {/* Vue Mobile hybride : Mini-calendrier compact + Liste complète sans troncature */}
-        <div className="flex sm:hidden flex-grow flex-col min-h-0">
-          <div className="px-2 py-2 border-b border-slate-200 bg-white flex-shrink-0">
-            <div className="grid grid-cols-7 mb-1">
-              {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((lbl, idx) => (
-                <div
-                  key={`${lbl}-${idx}`}
-                  className="text-center text-[10px] font-semibold text-slate-400 uppercase"
-                >
-                  {lbl}
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-y-0.5">
-              {days.map((day) => {
-                const dayEvents = singleDayEventsByDate[getDateKey(day)] || [];
-                const isCurrMonth = isSameMonth(day, monthStart);
-                const isToDay = isToday(day);
-                const isPastDay = isBefore(day, todayStart);
-                const isSelected = selectedMobileDate && isSameDay(day, selectedMobileDate);
-
-                return (
-                  <button
-                    key={day.toString()}
-                    type="button"
-                    onClick={() =>
-                      setSelectedMobileDate((prev) =>
-                        prev && isSameDay(prev, day) ? null : day
-                      )
-                    }
-                    className={`py-1.5 flex flex-col items-center justify-center rounded-lg transition-colors ${
-                      isSelected
-                        ? 'ring-2 ring-blue-500 bg-blue-50 text-blue-800 font-bold'
-                        : isToDay
-                          ? 'bg-blue-600 text-white font-bold'
-                          : !isCurrMonth
-                            ? 'text-slate-300'
-                            : isPastDay
-                              ? 'text-slate-400'
-                              : 'text-slate-800 font-medium'
-                    }`}
-                    aria-label={`${format(day, 'd MMMM yyyy', { locale: fr })}, ${dayEvents.length} événement${dayEvents.length !== 1 ? 's' : ''}`}
-                    aria-pressed={Boolean(isSelected)}
-                  >
-                    <span className="text-xs leading-none">{format(day, 'd')}</span>
-                    <div className="flex items-center justify-center gap-0.5 mt-1 h-1.5">
-                      {dayEvents.slice(0, 3).map((evt) => (
-                        <span
-                          key={evt.id}
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            isToDay && !isSelected
-                              ? 'bg-white/90'
-                              : `${getCategoryDot(evt.category)} ${isPastDay ? 'opacity-40' : ''}`
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="flex-grow overflow-y-auto p-3 space-y-4 bg-slate-50/50">
-            {selectedMobileDate ? (
-              <>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-slate-800 capitalize">
-                    {format(selectedMobileDate, 'EEEE d MMMM', { locale: fr })}
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMobileDate(null)}
-                    className="text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 px-2.5 py-1 rounded-full"
-                  >
-                    Voir à venir
-                  </button>
-                </div>
-                {selectedDayEvents.length === 0 ? (
-                  <div className="text-center text-sm text-slate-500 py-8 bg-white rounded-xl border border-slate-200">
-                    Aucun événement ce jour-là.
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {selectedDayEvents.map((event) =>
-                      renderMobileEventCard(event, isBefore(selectedMobileDate, todayStart))
-                    )}
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <h3 className="text-sm font-bold text-slate-800">
-                  {isViewingCurrentMonth
-                    ? "Aujourd'hui & prochains jours"
-                    : `Événements de ${format(currentDate, 'MMMM yyyy', { locale: fr })}`}
-                </h3>
-                {mobileUpcomingDates.length === 0 ? (
-                  <div className="text-center text-sm text-slate-500 py-8 bg-white rounded-xl border border-slate-200">
-                    Aucun événement ponctuel sur cette période.
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {mobileUpcomingDates.map((dateStr) => {
-                      const date = parseISO(dateStr);
-                      const dayEvents = mobileUpcomingGrouped[dateStr];
-                      const isToDay = isToday(date);
-                      return (
-                        <div
-                          key={dateStr}
-                          className={`space-y-2 ${
-                            isToDay
-                              ? 'p-2.5 rounded-xl bg-blue-50/70 border border-blue-200'
-                              : ''
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`text-xs font-bold capitalize ${
-                                isToDay ? 'text-blue-700' : 'text-slate-700'
-                              }`}
-                            >
-                              {format(date, 'EEEE d MMMM', { locale: fr })}
-                            </span>
-                            {isToDay && (
-                              <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-blue-600 text-white">
-                                Aujourd&apos;hui
-                              </span>
-                            )}
-                          </div>
-                          <div className="space-y-2">
-                            {dayEvents.map((event) => renderMobileEventCard(event, false))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
           </div>
         </div>
       </div>
